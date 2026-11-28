@@ -21,7 +21,7 @@ a{color:inherit}
 .tab:hover{color:#23303F}
 .tab.on{color:#23303F;border-bottom-color:#B59F86}
 .tab span{font-size:10px;color:#B5AFA6}
-.div{width:1px;height:22px;background:#DCD6CC}
+.div{width:1px;height:22px;background:#DCD6CC}#tabs .div{display:none}#tabs .burger{margin-left:auto}
 .burger{padding:28px 4px 25px;display:flex;flex-direction:column;gap:4px;cursor:pointer}
 .burger i{display:block;width:20px;height:2px;background:#8A8178}.burger:hover i{background:#23303F}
 .arrows{display:none;gap:30px;align-items:center}html.m .arrows{display:flex}
@@ -305,7 +305,7 @@ function part(p) {
   const rows = x.rows.slice(); if (x.eat) rows.push(['Eat', x.eat]); if (x.wet) rows.push(['If wet', x.wet]);
   return `<div class="pg">${ex ? LOADING : `<div class="mappane"><img src="img/${x.map.slice(4)}" alt="Area map"></div>`}
    <div class="col"><div class="cap">${esc(d.date)}${d.parts.length > 1 ? ` · part ${p.part + 1} of ${d.parts.length}` : ''}</div>
-   <div class="serif" style="font-size:${(head + x.title).length > 34 ? 40 : 48}px;line-height:1.1;margin:10px 0 24px">${esc(head)}<br>${esc(x.title)}</div>
+   <div class="serif" style="font-size:${(head + x.title).length > 30 ? 32 : (head + x.title).length > 20 ? 38 : 46}px;line-height:1.15;margin:10px 0 24px">${esc(head)} · ${esc(x.title)}</div>
    ${x.hotel ? `<div class="hotel"><span class="cap">Hotel · ${DATA.hotels[x.hotel][1]} nights</span><span class="serif" style="font-size:24px">${esc(DATA.hotels[x.hotel][0])}</span></div>` : ''}
    ${x.feel ? `<p class="body" style="font-size:15px;line-height:1.6;margin:-8px 0 20px">${esc(x.feel)}</p>` : ''}
    ${ex ? '<div id="flt" class="flt"></div>' : ''}${lines(rows)}
