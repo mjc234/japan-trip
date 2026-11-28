@@ -76,7 +76,7 @@ svg .pt{cursor:pointer}
 #info.drop{outline:3px dashed #7A6248;outline-offset:8px;border-radius:6px}
 .lk button{font:600 14px Montserrat;color:#23303F;border:1.5px dashed #CFC7BB;border-radius:18px;padding:6px 14px;background:#fff;cursor:pointer}
 .busy{font:500 13px Montserrat;color:#7A6248;margin-left:6px;align-self:center}
-</style><script>window.STATIONS=[];</script><script>window.CTXPAD=800;</script><script>window.EMB=/embed/.test(location.hash+location.search);if(EMB)document.documentElement.classList.add('emb');</script>
+</style><script>window.TRANSIT=[{"name": "Midōsuji line", "color": "#E5171F", "d": "M2070,3784L2080,3717L2105,3579L2119,3510L2135,3424L2143,3394L2148,3373L2185,3184L2223,2978L2258,2771L2269,2715L2289,2566L2293,2528L2293,2494L2286,2465L2270,2443L2248,2427L2233,2418L2198,2406L2057,2365L1916,2325M1698,2257L1656,2245M286,1039L286,1004L286,969L286,807L293,607L294,564L301,468L305,452L313,440L409,315L489,195L496,185L507,162L516,134L518,109L518,42L517,-78L518,-108L517,-246L516,-384L526,-905M1663,2241L1699,2252L1919,2315M1919,2315L1998,2339L2206,2400L2234,2411L2241,2414L2274,2440L2291,2463L2299,2493L2299,2528L2294,2567L2274,2716L2262,2771L2228,2979L2191,3185L2151,3374L2148,3391L2140,3430L2124,3511L2108,3597L2087,3717L2076,3785M531,-905L522,-384L522,-247L522,-108L523,-78L523,43L524,109L522,135L512,162L501,186L494,197L412,318L322,437L318,448L315,463L311,568L309,610L301,808L301,915L303,1041M303,1041L305,1166M288,1166L286,1039M290,1695L292,1720L304,1754L326,1802L344,1827L368,1845L497,1887L600,1916L863,1991L920,2007M918,2013L860,1995L599,1921L496,1892L367,1850L339,1828L322,1805L304,1768L292,1736L282,1708L278,1688M278,1688L290,1280L288,1166M305,1166L306,1274L306,1281L305,1309L290,1695M1656,2245L1567,2217L1223,2107L1115,2074L918,2013M920,2007L1114,2069L1225,2102L1569,2213L1663,2241M2017,2349L1918,2320M1918,2320L1757,2274L1698,2257M1916,2325L1803,2292L1744,2275L1698,2257M2237,2416L2204,2404L2017,2349", "lx": 290, "ly": 1695}];</script><script>window.STATIONS=[["Namba", 34.6636625, 135.5017751, 661, 325, "Midōsuji line from Umeda."], ["Dōbutsuen-mae", 34.6487897, 135.504546, 918, 2013, "Midōsuji line home to Shinsaibashi."]];</script><script>window.CTXPAD=800;</script><script>window.EMB=/embed/.test(location.hash+location.search);if(EMB)document.documentElement.classList.add('emb');</script>
 <style>
 html.emb,html.emb body{background:#F3F0EA;touch-action:pan-x pan-y;overscroll-behavior:none}
 .emb #stage{width:100vw;height:100vh;transform:none!important}
@@ -459,14 +459,21 @@ if (EMB) {
   const GP = (D.plan || []).filter(p => p.la && p.lo);
   const toX = GP.length > 2 ? fit1(GP.map(p => +p.lo), GP.map(p => p.x)) : null, toY = GP.length > 2 ? fit1(GP.map(p => mercY(+p.la)), GP.map(p => p.y)) : null;
   const STN = [];
-  if (toX) (window.STATIONS || []).forEach(([nm, la, lo]) => { const x = toX(lo), y = toY(mercY(la));
+  // metro and train lines we ride, in their own colours, under everything else
+  (window.TRANSIT || []).forEach(l => { const ov = document.getElementById('ov'), g = el('g', {class: 'tline'});
+    g.appendChild(el('path', {d: l.d, fill: 'none', stroke: '#fff', 'stroke-width': 16, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: .9}));
+    g.appendChild(el('path', {d: l.d, fill: 'none', stroke: l.color, 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}));
+    ov.insertBefore(g, typeof gRing !== "undefined" && gRing.parentNode === ov ? gRing : ov.firstChild);
+    const t = el('g', {class: 'tlab'}); const tx_ = el('text', {x: 0, y: -14, 'text-anchor': 'middle', 'font-family': 'Montserrat', 'font-weight': 700, 'font-size': 14, fill: l.color, stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke'});
+    tx_.textContent = l.name; t.appendChild(tx_); t.dataset.x = l.lx; t.dataset.y = l.ly; gPins.insertBefore(t, gPins.firstChild); pins.push(t); });
+  if (toX || (window.STATIONS || []).some(s => s.length > 3)) (window.STATIONS || []).forEach(([nm, la, lo, X, Y, note]) => { const x = X != null ? X : toX(lo), y = Y != null ? Y : toY(mercY(la));
     const g = el('g', {class: 'pt'}); g.appendChild(el('rect', {x: -16, y: -16, width: 32, height: 32, rx: 8, fill: '#23303F', stroke: '#fff', 'stroke-width': 3}));
     g.appendChild(el('rect', {x: -8, y: -10, width: 16, height: 15, rx: 4, fill: '#fff'})); g.appendChild(el('rect', {x: -5.5, y: -7.5, width: 11, height: 5, rx: 1.5, fill: '#23303F'}));
     g.appendChild(el('circle', {cx: -4, cy: 2, r: 1.6, fill: '#23303F'})); g.appendChild(el('circle', {cx: 4, cy: 2, r: 1.6, fill: '#23303F'}));
     g.appendChild(el('path', {d: 'M-6 8 L-9 12 M6 8 L9 12', stroke: '#fff', 'stroke-width': 2, 'stroke-linecap': 'round'}));
     const t = el('text', {x: 22, y: 6, 'font-family': 'Montserrat', 'font-weight': 700, 'font-size': 15, fill: '#23303F', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke'}); t.textContent = nm; g.appendChild(t);
     g.dataset.x = x; g.dataset.y = y; gPins.appendChild(g); pins.push(g); STN.push([x, y]);
-    g.addEventListener('mouseenter', () => { if (locked) return; cur = null; info.innerHTML = `<div class="tx"><p class="kk" style="color:#23303F">Station</p><p class="n nn">${esc(nm)}</p><p class="ds">Where we get off the train for this walk.</p><div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(nm + (/station/i.test(nm) ? '' : ' Station') + ', ' + CFG.gq)}" target="_blank" rel="noopener">Google Maps</a>${EBTN(la, lo, nm + (/station/i.test(nm) ? '' : ' Station') + ', ' + CFG.gq)}</div></div>`; }); });
+    g.addEventListener('mouseenter', () => { if (locked) return; cur = null; info.innerHTML = `<div class="tx"><p class="kk" style="color:#23303F">Station</p><p class="n nn">${esc(nm)}</p><p class="ds">${esc(note || 'Where we get off the train for this walk.')}</p><div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(nm + (/station/i.test(nm) ? '' : ' Station') + ', ' + CFG.gq)}" target="_blank" rel="noopener">Google Maps</a>${EBTN(la, lo, nm + (/station/i.test(nm) ? '' : ' Station') + ', ' + CFG.gq)}</div></div>`; }); });
   // the hotel pin gets its name beside it
   if (D.hotel && CFG.hotel) pins.forEach(g => { const tt = g.querySelector('text'); if (tt && tt.textContent === 'H') { const t = el('text', {x: 22, y: 6, 'font-family': 'Montserrat', 'font-weight': 700, 'font-size': 15, fill: '#7A6248', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke'}); t.textContent = CFG.hotel; g.appendChild(t); } });
   apply();
