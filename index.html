@@ -219,7 +219,7 @@ tabs.insertAdjacentHTML('beforeend', '<span class="div"></span><span class="burg
   $('burger').onclick = e => { e.stopPropagation(); toggle('menu', $('burger')); }; }
 function toggle(id, anchor) { const p = $(id), was = p.classList.contains('open'); closeAll(); if (was) return;
   const r = anchor.getBoundingClientRect(), s = $('stage').getBoundingClientRect(), k = s.width / SW;
-  let x = (r.left - s.left) / k - 24; if (id === 'menu') x = (r.left - s.left) / k - 20; p.style.left = Math.min(x, SW - p.offsetWidth - 20) + 'px'; p.classList.add('open'); }
+  let x = (r.left - s.left) / k - 24; if (id === 'menu') x = (r.left - s.left) / k - 20; p.classList.add('open'); p.style.left = Math.max(20, Math.min(x, SW - p.offsetWidth - 20)) + 'px'; }
 function closeAll() { document.querySelectorAll('.panel.open').forEach(p => p.classList.remove('open')); }
 document.addEventListener('click', e => { if (!e.target.closest('.panel')) closeAll(); });
 
