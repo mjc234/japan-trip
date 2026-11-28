@@ -332,8 +332,8 @@ function clearHL() { if (hlDot) { const p = P[dots.indexOf(hlDot)]; hlDot.setAtt
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
 const area = p => { for (const z of (CFG.zones || [])) if (p.la >= z[0] && p.la <= z[1] && p.lo >= z[2] && p.lo <= z[3]) return z[4]; return CFG.gq; };
 const earth = (la, lo) => `https://earth.google.com/web/@${(+la).toFixed(6)},${(+lo).toFixed(6)},15a,320d,35y,0h,65t,0r`;
-const EBTN = (la, lo) => `<a href="${earth(la, lo)}" target="_blank" rel="noopener" title="Opens a tilted 3D view in Google Earth">Google Earth 3D</a>`;
-const gmaps = p => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.n + ', ' + area(p));
+const EBTN = (la, lo, nm) => `<a href="${nm ? earth(la, lo).replace("/web/@", "/web/search/" + encodeURIComponent(nm).replace(/%20/g, "+") + "/@") : earth(la, lo)}" target="_blank" rel="noopener" title="Opens a tilted 3D view in Google Earth">Google Earth 3D</a>`;
+const gmaps = p => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(((x) => (x || '').replace(/\s*\(.*?\)/g, ''))(p.n) + ', ' + area(p));
 const PL = {site:'From its website', plan:'Trip photo', wiki:'Wikipedia', commons:'Wikimedia Commons'};
 function showPlace(p, c) {
   clearHL(); c.setAttribute('stroke', '#23303F'); c.setAttribute('stroke-width', 3.5 / s); hlDot = c; cur = p;
@@ -345,7 +345,7 @@ function showPlace(p, c) {
   const free = p.ph.map(f => `<div style="background-image:url('${f[0] === 'plan' ? 'col' : 'photos'}/${f[1]}')"><span>${PL[f[0]]}</span></div>`);
   const tiles = mine.concat(free).slice(0, 2);
   const pics = tiles.length ? `<div class="ph below">${tiles.join('')}</div>` : '';
-  const links = (p.w ? `<a href="${esc(p.w)}" target="_blank" rel="noopener">Website</a>` : '') + `<a href="${gmaps(p)}" target="_blank" rel="noopener">Google Maps</a>` + EBTN(p.la, p.lo)
+  const links = (p.w ? `<a href="${esc(p.w)}" target="_blank" rel="noopener">Website</a>` : '') + `<a href="${gmaps(p)}" target="_blank" rel="noopener">Google Maps</a>` + EBTN(p.la, p.lo, ((x) => (x || '').replace(/\s*\(.*?\)/g, ''))(p.name || p.n) + ", " + CFG.gq)
     + (ASSETS ? `<button class="addb" data-add="1" title="Drop an image on this panel, paste it (Ctrl+V) or click to choose one">+ Add photo</button>` : '') + (busy ? `<span class="busy">${esc(busy)}</span>` : '');
   const why = p.src.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ');
   info.innerHTML = `<div class="tx"><p class="kk" style="color:${COL[p.g]}">${esc(p.k)}</p><p class="n nn">${esc(p.n)}</p>
@@ -356,25 +356,25 @@ function showKb(q) { cur = null; clearHL();
   const h = q.h ? (/24\/7|00:00-24:00|00:00\+/.test(q.h) ? 'Open 24 hours' : 'Hours: ' + esc(nice(q.h))) : 'Most are open 24 hours';
   const g = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(KBN[q.k] + ' ' + q.la + ',' + q.lo);
   info.innerHTML = `<div class="tx"><p class="kk" style="color:${KBC[q.k]}">Convenience store</p><p class="n nn">${KBN[q.k]}</p><p class="ln">${q.wk ? `<b>${q.wk} min</b> walk from the hotel · ` : ''}${h}</p>
-   <p class="ds">Drinks, snacks, onigiri and hot food, plus an ATM that usually takes foreign cards (7-Eleven's reliably do).</p><div class="lk"><a href="${g}" target="_blank" rel="noopener">Google Maps</a>${EBTN(q.la, q.lo)}</div></div>`;
+   <p class="ds">Drinks, snacks, onigiri and hot food, plus an ATM that usually takes foreign cards (7-Eleven's reliably do).</p><div class="lk"><a href="${g}" target="_blank" rel="noopener">Google Maps</a>${EBTN(q.la, q.lo, q.n ? q.n + ", " + CFG.gq : "")}</div></div>`;
 }
 function showCh(q) { cur = null; clearHL();
   const h = q.h ? (/24\/7/.test(q.h) ? 'Open 24 hours' : esc(nice(q.h))) : '';
   const g = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q.n + ', ' + CFG.gq);
   info.innerHTML = `<div class="tx"><p class="kk" style="color:${CHC}">${esc(q.kind)}</p><p class="n nn">${esc(q.n)}</p><p class="ln">${q.wk ? `<b>${q.wk} min</b> walk from the hotel` : ''}${h ? (q.wk ? ' · ' : '') + h : ''}</p>
-   <p class="ds">${esc(q.d)}</p><p class="why">A well-known chain, included because it's useful rather than recommended by a guide.</p><div class="lk"><a href="${g}" target="_blank" rel="noopener">Google Maps</a>${EBTN(q.la, q.lo)}</div></div>`;
+   <p class="ds">${esc(q.d)}</p><p class="why">A well-known chain, included because it's useful rather than recommended by a guide.</p><div class="lk"><a href="${g}" target="_blank" rel="noopener">Google Maps</a>${EBTN(q.la, q.lo, q.n ? q.n + ", " + CFG.gq : "")}</div></div>`;
 }
 function showPlan(p) { cur = null;
   info.innerHTML = `${p.img ? `<img src="col/${esc(p.img)}" alt="">` : ''}<div class="tx">${p.k ? `<p class="kk" style="color:#23303F">${esc(p.k)}</p>` : ''}<p class="n nn">${esc(p.name)}</p><p class="ln" style="color:#23303F"><b>${p.opt ? 'Optional stop' : 'Stop ' + esc(p.lab)} on Day ${p.day || CFG.day1}</b>${p.time ? ' · ' + esc(p.time) : ''}</p>${p.d ? `<p class="ds">${esc(p.d)}</p>` : ''}${p.tr ? `<p class="ln"><b>Try:</b> ${esc(p.tr)}</p>` : ''}
-   ${p.best ? `<p class="ln"><b>Best time:</b> ${esc(p.best)}</p>` : ''}${p.hours ? `<p class="ln"><b>Hours:</b> ${esc(p.hours)}</p>` : ''}${p.allow ? `<p class="ln"><b>Allow:</b> ${esc(p.allow)}</p>` : ''}${(p.src && p.src.length) ? `<p class="why">Recommended by ${p.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(', ')}.</p>` : ''}<div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${p.la},${p.lo}" target="_blank" rel="noopener">Google Maps</a>${EBTN(p.la, p.lo)}</div></div>`;
+   ${p.best ? `<p class="ln"><b>Best time:</b> ${esc(p.best)}</p>` : ''}${p.hours ? `<p class="ln"><b>Hours:</b> ${esc(p.hours)}</p>` : ''}${p.allow ? `<p class="ln"><b>Allow:</b> ${esc(p.allow)}</p>` : ''}${(p.src && p.src.length) ? `<p class="why">Recommended by ${p.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(', ')}.</p>` : ''}<div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(((x) => (x || '').replace(/\s*\(.*?\)/g, ''))(p.name || p.n) + ", " + CFG.gq)}" target="_blank" rel="noopener">Google Maps</a>${EBTN(p.la, p.lo, ((x) => (x || '').replace(/\s*\(.*?\)/g, ''))(p.name || p.n) + ", " + CFG.gq)}</div></div>`;
 }
-function showHotel() { cur = null; info.innerHTML = `<img src="col/${CFG.hotelImg}" alt=""><div class="tx"><p class="k" style="color:#7A6248">Hotel</p><p class="n">${esc(CFG.hotel)}</p><p class="ln">${esc(CFG.hotelWhen)}. Switch on "10 min from hotel" to see roughly what is within a 10-minute walk.</p><div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CFG.hotel + ', ' + CFG.gq)}" target="_blank" rel="noopener">Google Maps</a>${EBTN(D.hotel_ll[0], D.hotel_ll[1])}</div></div>`; }
+function showHotel() { cur = null; info.innerHTML = `<img src="col/${CFG.hotelImg}" alt=""><div class="tx"><p class="k" style="color:#7A6248">Hotel</p><p class="n">${esc(CFG.hotel)}</p><p class="ln">${esc(CFG.hotelWhen)}. Switch on "10 min from hotel" to see roughly what is within a 10-minute walk.</p><div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CFG.hotel + ', ' + CFG.gq)}" target="_blank" rel="noopener">Google Maps</a>${EBTN(D.hotel_ll[0], D.hotel_ll[1], CFG.hotel + ", " + CFG.gq)}</div></div>`; }
 function showStreet(st) { cur = null;
   const n = P.filter(p => p.on === st.name).length;
   const ph = st.ph || [];
   const pics = ph.length ? `<div class="ph">${ph.slice(0, 2).map(f => `<div style="background-image:url('${f[0] === 'plan' ? 'col' : 'photos'}/${f[1]}')"><span>${PL[f[0]]}</span></div>`).join('')}</div>` : '';
   info.innerHTML = `<div class="tx"><p class="kk" style="color:#7A6248">Street worth walking · ${st.len} m</p><p class="n nn">${esc(st.name)}</p><p class="ds">${esc(st.note)}</p>
-   ${n ? `<p class="ln"><b>${n}</b> of the picks are on this street.</p>` : ''}${(st.src && st.src.length) ? `<p class="ln">Recommended by ${st.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(', ')}.</p>` : ''}<div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(st.name + ', ' + CFG.gq)}" target="_blank" rel="noopener">Google Maps</a>${EBTN(st.la, st.lo)}</div></div>${pics.replace('class="ph"', 'class="ph below"')}`;
+   ${n ? `<p class="ln"><b>${n}</b> of the picks are on this street.</p>` : ''}${(st.src && st.src.length) ? `<p class="ln">Recommended by ${st.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(', ')}.</p>` : ''}<div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(st.name + ', ' + CFG.gq)}" target="_blank" rel="noopener">Google Maps</a>${EBTN(st.la, st.lo, st.name + ", " + CFG.gq)}</div></div>${pics.replace('class="ph"', 'class="ph below"')}`;
 }
 function fit() { if (EMB) return; const k = Math.min(innerWidth / 1920, innerHeight / 1080); const stg = document.getElementById('stage'); stg.style.transform = `translate(${(innerWidth - 1920 * k) / 2}px,${(innerHeight - 1080 * k) / 2}px) scale(${k})`; }
 addEventListener('resize', fit); fit();
@@ -471,7 +471,7 @@ if (EMB) {
     g.appendChild(el('path', {d: 'M-6 8 L-9 12 M6 8 L9 12', stroke: '#fff', 'stroke-width': 2, 'stroke-linecap': 'round'}));
     const t = el('text', {x: 22, y: 6, 'font-family': 'Montserrat', 'font-weight': 700, 'font-size': 15, fill: '#23303F', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke'}); t.textContent = nm; g.appendChild(t);
     g.dataset.x = x; g.dataset.y = y; gPins.appendChild(g); pins.push(g); STN.push([x, y]);
-    g.addEventListener('mouseenter', () => { if (locked) return; cur = null; info.innerHTML = `<div class="tx"><p class="kk" style="color:#23303F">Station</p><p class="n nn">${esc(nm)}</p><p class="ds">Where we get off the train for this walk.</p><div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener">Google Maps</a></div></div>`; }); });
+    g.addEventListener('mouseenter', () => { if (locked) return; cur = null; info.innerHTML = `<div class="tx"><p class="kk" style="color:#23303F">Station</p><p class="n nn">${esc(nm)}</p><p class="ds">Where we get off the train for this walk.</p><div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(nm + (/station/i.test(nm) ? '' : ' Station') + ', ' + CFG.gq)}" target="_blank" rel="noopener">Google Maps</a>${EBTN(la, lo, nm + (/station/i.test(nm) ? '' : ' Station') + ', ' + CFG.gq)}</div></div>`; }); });
   // the hotel pin gets its name beside it
   if (D.hotel && CFG.hotel) pins.forEach(g => { const tt = g.querySelector('text'); if (tt && tt.textContent === 'H') { const t = el('text', {x: 22, y: 6, 'font-family': 'Montserrat', 'font-weight': 700, 'font-size': 15, fill: '#7A6248', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke'}); t.textContent = CFG.hotel; g.appendChild(t); } });
   apply();
