@@ -477,11 +477,29 @@ if (EMB) {
   const startView = () => { const v = CFG.view;
     const q = (D.plan || []).filter(p => !p.opt && (!v || (p.x >= v[0] && p.x <= v[2] && p.y >= v[1] && p.y <= v[3]))).map(p => [p.x, p.y]);
     STN.forEach(p => { q.push(p); q.push([p[0] + 200, p[1]]); });
+    // also keep the hotel and the highlighted streets in the first view (streets only inside the day's own area, if it has one)
+    if (D.hotelOffAt) { q.push(D.hotelOffAt); q.push([D.hotelOffAt[0] + (D.hotelOffAt[0] < D.W / 2 ? 330 : -330), D.hotelOffAt[1]]); }
+    if (D.hotel && D.hotel[0] >= -PADv && D.hotel[0] <= D.W + PADv && D.hotel[1] >= -PADv && D.hotel[1] <= D.H + PADv) { q.push(D.hotel); q.push([D.hotel[0] + 260, D.hotel[1]]); }
+    if (D.core) { const n = D.core.match(/-?\d+(\.\d+)?/g).map(Number); let a = [1e9, 1e9, -1e9, -1e9];
+      for (let i = 0; i + 1 < n.length; i += 2) { a = [Math.min(a[0], n[i]), Math.min(a[1], n[i + 1]), Math.max(a[2], n[i]), Math.max(a[3], n[i + 1])]; }
+      if (!v || (a[0] < v[2] && a[2] > v[0])) { q.push([Math.max(0, a[0] - 60), a[1]]); q.push([Math.min(D.W, a[2]), a[3]]); } }
+    try { (typeof wLab !== 'undefined' ? wLab : []).forEach(t => { const b = t.getBBox(); if (!b.width) return; const mx = b.x + b.width / 2;
+      if (v && (mx < v[0] || mx > v[2] || b.y < v[1] || b.y > v[3])) return; q.push([Math.max(-200, b.x - 30), b.y]); q.push([b.x + b.width + 30, b.y + b.height]); }); } catch (e) {}
+    (D.streets || []).forEach(st => { const b = st.bb; if (!b) return; if (v && (b[2] < v[0] || b[0] > v[2] || b[3] < v[1] || b[1] > v[3])) return; const cx_ = x => Math.max(0, Math.min(D.W, x)), cy_ = y => Math.max(0, Math.min(D.H, y)); q.push([cx_(b[0]), cy_(b[1])]); q.push([cx_(b[2]), cy_(b[3])]); });
     const walk = D.walk && D.walk.pts; (walk || []).forEach(p => { if (Array.isArray(p) && typeof p[0] === 'number') q.push(p); else if (Array.isArray(p)) p.forEach(r => Array.isArray(r) && typeof r[0] === 'number' && q.push(r)); });
     if (q.length < 2) { v ? zoomTo(v) : home(); return; }
     const x0 = Math.min(...q.map(p => p[0])), x1 = Math.max(...q.map(p => p[0])), y0 = Math.min(...q.map(p => p[1])), y1 = Math.max(...q.map(p => p[1]));
     const w = Math.max(x1 - x0, 900), h = Math.max(y1 - y0, 900), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    zoomTo([cx - w * 0.62, cy - h * 0.62, cx + w * 0.62, cy + h * 0.62], 10); };
+    zoomTo([cx - w * 0.6, cy - h * 0.6, cx + w * 0.6, cy + h * 0.6], 40); };
+  if (D.hotelOff) { const o = D.hotelOff, m = 70, ex = Math.max(m, Math.min(D.W - m, o.x)), ey = Math.max(m, Math.min(D.H - m, o.y)); D.hotelOffAt = [ex, ey];
+    const km = (Math.min(...(D.plan || []).filter(p => !p.opt).map(p => Math.hypot(o.x - p.x, o.y - p.y))) * D.mpp / 1000).toFixed(1), ang = Math.atan2(o.y - ey, o.x - ex) * 180 / Math.PI;
+    const NS2 = 'http://www.w3.org/2000/svg', mk = (n, a) => { const q = document.createElementNS(NS2, n); for (const k in a) q.setAttribute(k, a[k]); return q; };
+    const g = mk('g', {class: 'hoff'}); g.dataset.x = ex; g.dataset.y = ey;
+    g.appendChild(mk('path', {d: 'M0,-24 L9,-8 L-9,-8 Z', fill: '#7A6248', transform: `rotate(${ang + 90})`}));
+    g.appendChild(mk('circle', {r: 13, fill: '#B59F86', stroke: '#fff', 'stroke-width': 3}));
+    const h = mk('text', {y: 4.5, 'text-anchor': 'middle', 'font-family': 'Montserrat', 'font-weight': 700, 'font-size': 13, fill: '#fff'}); h.textContent = 'H'; g.appendChild(h);
+    const right = ex < D.W / 2, t = mk('text', {x: right ? 22 : -22, y: 5, 'text-anchor': right ? 'start' : 'end', 'font-family': 'Montserrat', 'font-weight': 700, 'font-size': 15, fill: '#7A6248', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke'});
+    t.textContent = `${o.name} · ${km} km`; g.appendChild(t); gPins.appendChild(g); pins.push(g); apply(); }
   if (VW > 60 && VH > 60) { startView(); window.VIEWED = true; }
   window.EX = {refresh: () => refresh(), cats: () => document.getElementById('cats'), tg: () => document.getElementById('tg')};
 }
