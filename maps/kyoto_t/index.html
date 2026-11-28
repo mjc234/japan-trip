@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tō-ji market explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Serif+Display:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#1b2430;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#F7F5F1;transform-origin:0 0;font-family:Montserrat,sans-serif;color:#23303F}
+#map{position:absolute;left:0;top:0;width:1008px;height:1080px;overflow:hidden;background:#F3F0EA;cursor:grab}
+#map.drag{cursor:grabbing}
+#inner{position:absolute;left:0;top:0;width:2016px;height:2160px;transform-origin:0 0}
+#inner img,#inner svg{position:absolute;left:0;top:0;width:2016px;height:2160px}
+.zb{position:absolute;right:22px;top:22px;display:flex;flex-direction:column;gap:8px;z-index:3}
+.zb button{width:46px;height:46px;border-radius:10px;border:1px solid #D8D1C6;background:#fff;font:500 24px Montserrat;color:#23303F;cursor:pointer;box-shadow:0 2px 8px rgba(35,48,63,.12)}
+.zb button.sm{font-size:13px;font-weight:600}
+.credit{position:absolute;right:12px;bottom:10px;font:400 12px Montserrat;color:#9A948B;z-index:3}
+.tag{position:absolute;left:22px;bottom:20px;font:600 12.5px Montserrat;letter-spacing:2px;text-transform:uppercase;color:#7A6248;background:rgba(247,245,241,.92);padding:7px 12px;border-radius:6px;z-index:3}
+#R{position:absolute;left:1088px;top:56px;width:736px;height:990px;display:flex;flex-direction:column}
+.hdr{display:flex;justify-content:space-between;border-bottom:1.5px solid #23303F;padding-bottom:14px}
+.hdr .c{font:500 14px Montserrat;letter-spacing:3px;text-transform:uppercase;color:#8A8178}.hdr .v{font:500 24px Montserrat;margin-top:6px}.hdr .r{text-align:right}
+h1{font:300 76px/1.05 'Noto Serif Display',serif;margin-top:22px}
+.lead{font:400 18px/1.5 Montserrat;color:#4A4F57;margin-top:6px}
+.lab{font:600 12.5px Montserrat;letter-spacing:2.5px;text-transform:uppercase;color:#8A8178;margin-top:18px}
+.row{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.ch{display:inline-flex;align-items:center;gap:7px;font:600 14.5px Montserrat;color:#23303F;border:1.5px solid #CFC7BB;border-radius:20px;padding:6px 13px;background:#fff;cursor:pointer;user-select:none}
+.ch i{width:10px;height:10px;border-radius:5px}
+.ch b{font-weight:500;opacity:.6}
+.ch.off{background:transparent;color:#9A948B;border-color:#E0D9CE}.ch.off i{opacity:.35}
+.lens .ch.on{background:#23303F;color:#F7F5F1;border-color:#23303F}
+.grp{display:flex;align-items:flex-start;gap:12px;margin-top:8px}
+.grp>p{font:600 14px Montserrat;width:58px;padding-top:8px;flex:none}
+.tg{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:10px;font:500 15px Montserrat;color:#4A4F57}
+.tg label{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.sw{width:36px;height:20px;border-radius:10px;background:#D8D1C6;position:relative;flex:none;transition:background .2s}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:7px;background:#fff;transition:left .2s}
+.sw.on{background:#23303F}.sw.on::after{left:19px}
+.st .ch{font-weight:500}
+.st .ch.hl{border-color:#7A6248;background:#F1ECE4}
+#info{margin-top:auto;border-top:1.5px solid #23303F;padding-top:20px;height:268px;display:flex;gap:18px}
+#info .tx{flex:1;min-width:0}
+#info .k{font:600 12.5px Montserrat;letter-spacing:2.5px;text-transform:uppercase}
+#info .n{font:400 38px/1.12 'Noto Serif Display',serif;margin-top:6px}
+#info .j{font:400 18px Montserrat;color:#8A8178;margin-top:2px}
+#info .ln{font:400 16px/1.5 Montserrat;color:#4A4F57;margin-top:8px}
+#info .ln b{font-weight:600;color:#23303F}
+#info img{width:736px;height:300px;object-fit:cover;border-radius:10px;flex:none}
+#info .hint{font:400 17px/1.6 Montserrat;color:#8A8178}
+.stat{display:flex;gap:6px;margin-top:10px}.stat span{font:600 12px Montserrat;letter-spacing:1px;text-transform:uppercase;border-radius:12px;padding:4px 10px;background:#F1ECE4;color:#7A6248}
+.stat span.open{background:#E3EEE6;color:#2F6B45}.stat span.shut{background:#F6E1DC;color:#9B3A2A}
+svg .pt{cursor:pointer}
+.ph{display:flex;gap:10px;flex:none}.ph div{width:363px;height:300px;border-radius:10px;background:#EDE8E0 center/cover no-repeat;position:relative;overflow:hidden}
+.ph div span{position:absolute;left:8px;bottom:8px;font:600 11px Montserrat;letter-spacing:1.5px;text-transform:uppercase;color:#fff;background:rgba(35,48,63,.65);padding:3px 7px;border-radius:5px}
+.ph div.none{display:flex;align-items:center;justify-content:center;text-align:center;font:500 13.5px/1.4 Montserrat;color:#8A8178;padding:16px}
+.lk{display:flex;gap:10px;margin-top:14px}.lk a{font:600 14px Montserrat;color:#23303F;text-decoration:none;border:1.5px solid #CFC7BB;border-radius:18px;padding:6px 14px;background:#fff}
+#info{height:auto;margin-top:26px;flex-direction:column;flex:1}
+.ctl{display:flex;align-items:center;gap:14px;margin-top:16px;font:500 15px Montserrat;color:#4A4F57}
+.ctl select{font:600 15px Montserrat;color:#23303F;border:1.5px solid #CFC7BB;border-radius:18px;padding:6px 30px 6px 14px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2323303F'/%3E%3C/svg%3E") no-repeat right 12px center;-webkit-appearance:none;appearance:none;cursor:pointer}
+.key{display:flex;gap:22px;margin-top:12px;font:500 14px Montserrat;color:#6A6F77}.key span{display:flex;align-items:center;gap:7px}
+.key i{width:12px;height:12px;border-radius:6px;background:#23303F;border:2px solid #fff;box-shadow:0 0 0 1.5px #23303F}.key i.o{background:#fff}
+.why{margin-top:10px;font:400 15px/1.55 Montserrat;color:#4A4F57}.why a{color:#23303F;font-weight:600;text-decoration:none;border-bottom:1px solid #CFC7BB}
+.tier{font:600 12px Montserrat;letter-spacing:1px;text-transform:uppercase;border-radius:12px;padding:4px 10px;background:#23303F;color:#F7F5F1}.tier.o{background:#F1ECE4;color:#7A6248}
+.ph div.none{flex-direction:column}.ph div.none a{color:#23303F;font-weight:600}
+#info .tx{margin-top:4px}
+.ph div{height:196px}#info .n{font-size:32px}#info{min-height:0;overflow-y:auto;margin-top:18px!important;padding-top:16px!important}#info .ln{margin-top:4px;font-size:15px}.stat{margin-top:6px}.lk{margin-top:10px}.why{margin-top:6px;font-size:14px}.ds{font:400 15.5px/1.5 Montserrat;color:#23303F;margin-top:8px}
+.kk{font:600 22px/1.2 Montserrat;letter-spacing:.2px}
+#info .nn{font-size:44px;line-height:1.1;margin-top:2px}
+.ph.below{margin-top:18px}
+.lk .addb{font:600 13px Montserrat;color:#7A6248;border:1.5px dashed #CFC7BB;border-radius:16px;padding:6px 12px;background:transparent;cursor:pointer}
+.lk .addb:hover{border-color:#7A6248;color:#23303F}
+.ph div.add{border:2px dashed #CFC7BB;background:#FBFAF7;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:500 14px/1.5 Montserrat;color:#8A8178;padding:18px}
+.ph div.add b{font:600 15px Montserrat;color:#23303F;margin-bottom:4px}
+.ph div .x{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:14px;border:none;background:rgba(35,48,63,.7);color:#fff;font:500 18px/28px Montserrat;cursor:pointer;opacity:0;transition:opacity .15s}
+.ph div:hover .x{opacity:1}
+#info.drop{outline:3px dashed #7A6248;outline-offset:8px;border-radius:6px}
+.lk button{font:600 14px Montserrat;color:#23303F;border:1.5px dashed #CFC7BB;border-radius:18px;padding:6px 14px;background:#fff;cursor:pointer}
+.busy{font:500 13px Montserrat;color:#7A6248;margin-left:6px;align-self:center}
+</style><script>window.STATIONS=[["Kyoto Station", 34.9858, 135.7588]];</script><script>window.CTXPAD=800;</script><script>window.EMB=/embed/.test(location.hash+location.search);if(EMB)document.documentElement.classList.add('emb');</script>
+<style>
+html.emb,html.emb body{background:#F3F0EA;touch-action:pan-x pan-y;overscroll-behavior:none}
+.emb #stage{width:100vw;height:100vh;transform:none!important}
+.emb #map{width:100vw;height:100vh}
+.emb #R,.emb .tag{display:none}
+.emb .zb{left:18px;right:auto;top:18px}
+.emb .zb button{width:40px;height:40px;font-size:20px;border-radius:8px;box-shadow:none}
+.emb .zb button.sm{font-size:11px}
+#card{display:none}
+.emb #card{position:absolute;left:72px;top:18px;width:390px;max-height:calc(100% - 36px);overflow:auto;background:#F7F5F1;border:1px solid #DCD6CC;border-radius:12px;box-shadow:0 12px 28px rgba(35,48,63,.16);z-index:6;font-family:Montserrat,sans-serif}
+html.emb.lock #card{display:block}
+#card .x0{position:sticky;float:right;top:10px;margin:10px 10px -42px 0;width:32px;height:32px;border-radius:16px;border:none;background:#F7F5F1;font:500 16px Montserrat;color:#23303F;cursor:pointer;z-index:2;box-shadow:0 1px 4px rgba(35,48,63,.2)}
+#card #info{margin:0!important;border:none!important;padding:18px 22px 22px!important;height:auto!important;display:block;overflow:visible!important}
+#card #info>img{display:block;width:calc(100% + 44px);height:190px;margin:-18px -22px 14px;border-radius:0}
+#card .kk{font-size:15px!important}
+#card #info .nn{font-size:30px!important}
+#card #info .ds{font-size:14px}
+#card #info .ln{font-size:13.5px}
+#card .why{font-size:12.5px}
+#card .ph{display:flex;gap:8px}#card .ph div{flex:1;width:auto;height:140px}
+#card .lk{flex-wrap:wrap;gap:8px}
+@media (max-width:600px){.emb #card{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:62%}.emb #card #info>img{height:150px}.emb #card #info .nn{font-size:26px!important}}
+.emb #map{touch-action:none}
+#map,#map *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#map img,#map svg{-webkit-user-drag:none;user-drag:none;pointer-events:auto}
+#card,#card *{-webkit-user-select:text;user-select:text}#card .lk a,#card .lk button{font-size:12.5px;padding:5px 12px}
+</style></head><body>
+<div id="stage">
+ <div id="map"><div id="inner"><img src="ctx.svg" alt="" style="left:-800px;top:-800px;width:3616px;height:3760px"><img src="base2.svg" alt="Street map of Tō-ji market"><svg id="ov" viewBox="0 0 2016 2160" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div class="zb"><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">−</button><button id="zre" class="sm" title="Back to the whole area">ALL</button></div>
+  <div class="tag">Prototype · area explorer</div><div class="credit">© OpenStreetMap contributors</div></div>
+ <div id="R">
+  <div class="hdr"><div><p class="c">City</p><p class="v">Kyoto</p></div><div><p class="c">Area</p><p class="v">Tō-ji market</p></div><div class="r"><p class="c">Day</p><p class="v">8 · Mon 21</p></div></div>
+  <h1>Tō-ji market</h1>
+  <p class="lab">Show</p><div class="row" id="cats"></div>
+  <div class="ctl"><select id="day"></select><span id="dnote"></span></div>
+  <div class="tg" id="tg"></div>
+  <div class="key"><span><i></i>Recommended: an award, or 2+ independent sources</span><span><i class="o"></i>Worth a look: one good source</span></div>
+  <div id="info"></div>
+ </div>
+</div>
+<script>let VW = EMB ? innerWidth : 1008, VH = EMB ? innerHeight : 1080;</script>
+<script>
+const D = {"W": 2016, "H": 2160, "mpp": 0.978549435430794, "streets": [], "plan": [{"sid": "kondo", "k": "Temple hall", "d": "The main hall, rebuilt in 1603, with the Medicine Buddha.", "tr": "", "src": [["Tō-ji (official visitor information)", "https://toji.or.jp/en/location/index.html"]], "x": 654, "y": 1289, "lab": "A", "opt": true, "day": 8, "name": "Kondō hall", "time": "", "best": "From 8:30", "hours": "8:30–16:00", "allow": "10 min", "img": "", "la": 34.98036, "lo": 135.7477}, {"sid": "market", "k": "Flea market at a temple", "d": "The 21st of every month is Kōbō-san day at Tō-ji; December's is the last and biggest of the year. Around 1,000 stalls on the temple grounds: old kimono and textiles, ceramics, tools, antiques, plants and food. Cash; free entry.", "tr": "", "src": [["Discover Kyoto (Shimai-Kōbō, 21 December)", "https://www.discoverkyoto.com/event-calendar/december/shimai-kobo-toji/"], ["iwafu (Kōbō market dates and stalls)", "https://www.iwafu.com/en/events/1033978"], ["Japan Visitor (Tō-ji market)", "https://www.japanvisitor.com/japan-travel/travel-toji-market"], ["Our trip guides (Itinerary, Vintage, Temples & Zen Gardens)", "https://claude.ai/artifact/B6JMT4w4LR18zCZW47kTDv"]], "x": 782, "y": 1252, "lab": "1", "opt": false, "day": 8, "name": "Shimai-Kōbō market", "time": "7:45", "best": "7:45–9:30", "hours": "Gates 5:00; stalls to about 16:30", "allow": "1–1½ hr", "img": "", "la": 34.98069, "lo": 135.74907}, {"sid": "pagoda", "k": "Pagoda", "d": "Japan's tallest wooden tower, 55 m, the symbol of Kyoto since the 1600s.", "tr": "", "src": [["Tō-ji (official visitor information)", "https://toji.or.jp/en/location/index.html"], ["Our trip guides (Itinerary, Vintage, Temples & Zen Gardens)", "https://claude.ai/artifact/B6JMT4w4LR18zCZW47kTDv"]], "x": 749, "y": 1345, "lab": "2", "opt": false, "day": 8, "name": "Five-storey Pagoda", "time": "8:15", "best": "Morning", "hours": "Seen from the grounds", "allow": "10 min", "img": "", "la": 34.97987, "lo": 135.74872}, {"sid": "kodo", "k": "Temple hall", "d": "Holds a 3D mandala of 21 statues, among the oldest in Japan. Halls open 8:30–16:00 in winter (about ¥500–¥800, check at the gate).", "tr": "", "src": [["Tō-ji (official visitor information)", "https://toji.or.jp/en/location/index.html"], ["Our trip guides (Itinerary, Vintage, Temples & Zen Gardens)", "https://claude.ai/artifact/B6JMT4w4LR18zCZW47kTDv"]], "x": 653, "y": 1244, "lab": "3", "opt": false, "day": 8, "name": "Kōdō hall", "time": "8:30", "best": "From 8:30", "hours": "8:30–16:00", "allow": "20 min", "img": "", "la": 34.98076, "lo": 135.74769}], "walk": {"title": "Tō-ji market", "text": ["<b>Morning, Tō-ji market, about 7:45–9:30.</b> Small bags in the lockers at Kyoto Station, then 15 minutes' walk to Tō-ji. The 21st is Kōbō-san day, and December's Shimai-Kōbō is the last and biggest market of the year: around 1,000 stalls of old kimono, pottery, tools, antiques, plants and food. Cash.", "Above it all, the five-storey pagoda, Japan's tallest wooden tower. The halls open at 8:30. Out through the north gate and back to the station for the train to Osaka about 12:00–12:30."], "day": 8, "pts": [[1692.5, 909.8], [1698.1, 907.9], [1704.5, 906.7], [1708.0, 909.8], [1708.5, 916.9], [1708.0, 924.5], [1705.0, 929.6], [1698.6, 931.1], [1690.7, 931.1], [1682.7, 931.0], [1674.7, 930.9], [1666.7, 930.8], [1658.7, 930.7], [1650.8, 930.6], [1643.9, 929.5], [1640.3, 925.0], [1639.7, 917.6], [1639.7, 909.6], [1639.8, 901.6], [1639.4, 894.1], [1637.4, 887.6], [1632.9, 882.8], [1626.2, 881.0], [1618.5, 881.9], [1610.8, 882.6], [1603.0, 881.8], [1595.2, 879.9], [1587.7, 877.4], [1580.6, 875.1], [1574.3, 873.8], [1567.8, 871.5], [1560.9, 867.7], [1553.8, 863.9], [1546.7, 860.5], [1539.2, 857.8], [1531.4, 856.7], [1523.4, 856.4], [1515.4, 856.4], [1507.4, 856.3], [1499.4, 856.3], [1491.4, 856.4], [1483.4, 856.6], [1475.4, 856.7], [1467.4, 856.9], [1459.4, 857.1], [1451.5, 857.3], [1443.5, 857.5], [1435.5, 857.7], [1427.5, 857.8], [1419.5, 858.0], [1411.5, 858.2], [1403.5, 858.4], [1395.5, 858.6], [1387.5, 858.8], [1379.5, 859.0], [1371.5, 859.2], [1363.5, 859.4], [1355.5, 859.6], [1347.5, 859.8], [1339.5, 859.9], [1331.5, 860.1], [1323.5, 860.2], [1315.5, 860.4], [1307.5, 860.5], [1299.5, 860.6], [1291.5, 860.8], [1283.5, 860.9], [1275.5, 861.0], [1267.5, 861.2], [1259.5, 861.4], [1251.7, 862.5], [1244.5, 865.2], [1238.4, 870.0], [1233.2, 875.3], [1227.1, 878.3], [1219.5, 878.9], [1211.8, 879.2], [1206.5, 881.8], [1204.8, 888.0], [1204.8, 895.9], [1205.0, 903.9], [1205.2, 911.9], [1205.3, 919.9], [1205.5, 927.9], [1205.6, 935.9], [1205.8, 943.9], [1205.9, 951.9], [1206.1, 959.9], [1206.1, 967.8], [1204.8, 974.5], [1200.0, 977.8], [1192.5, 978.7], [1184.5, 979.0], [1176.5, 979.4], [1168.5, 979.7], [1160.5, 980.0], [1152.5, 980.1], [1144.5, 980.0], [1136.5, 979.8], [1128.6, 980.0], [1120.6, 980.7], [1112.7, 981.4], [1104.7, 981.9], [1096.7, 982.4], [1088.9, 983.6], [1081.1, 984.9], [1073.1, 985.6], [1065.1, 985.9], [1057.1, 985.9], [1049.1, 986.0], [1041.1, 986.0], [1033.1, 986.0], [1025.1, 986.0], [1017.1, 986.0], [1009.1, 986.0], [1001.1, 986.1], [993.1, 986.1], [985.1, 986.1], [977.1, 986.1], [969.1, 986.1], [961.1, 986.1], [953.2, 986.1], [946.2, 985.1], [940.5, 982.9], [934.0, 981.4], [926.1, 981.2], [918.1, 981.2], [910.1, 981.1], [902.1, 981.0], [894.1, 980.9], [886.1, 980.9], [878.1, 980.8], [870.1, 980.7], [862.1, 980.6], [854.1, 980.6], [846.1, 980.5], [838.1, 980.4], [830.1, 980.3], [822.8, 980.9], [818.4, 984.6], [817.4, 991.6], [817.2, 999.6], [817.0, 1007.5], [816.4, 1015.5], [815.8, 1023.5], [815.6, 1031.4], [815.5, 1039.4], [815.4, 1047.4], [815.4, 1055.4], [815.3, 1063.4], [815.3, 1071.4], [815.2, 1079.4], [815.1, 1087.4], [815.1, 1095.4], [814.6, 1103.0], [811.6, 1108.0], [805.1, 1109.5], [797.7, 1110.2], [792.2, 1113.2], [787.2, 1116.7], [780.2, 1117.9], [772.4, 1118.0], [765.2, 1119.3], [758.1, 1121.1], [750.4, 1121.7], [742.4, 1121.3], [734.4, 1121.0], [726.5, 1121.0], [718.5, 1121.5], [710.5, 1122.2], [702.6, 1122.9], [694.6, 1123.6], [686.8, 1124.5], [680.9, 1127.1], [678.8, 1133.2], [678.7, 1141.1], [678.8, 1149.1], [678.8, 1157.1], [678.2, 1164.4], [675.8, 1170.1], [674.2, 1175.6], [675.7, 1181.8], [678.6, 1188.2], [682.1, 1194.5], [683.5, 1201.1], [681.8, 1208.3], [680.3, 1215.9], [680.0, 1223.8], [679.9, 1231.8], [680.1, 1239.6], [682.4, 1245.1], [688.5, 1246.8], [696.3, 1246.6], [704.3, 1246.0], [712.1, 1244.6], [719.8, 1242.5], [727.4, 1240.9], [734.7, 1241.7], [741.3, 1245.5], [747.7, 1249.7], [754.9, 1251.8], [762.8, 1252.0], [770.7, 1251.9], [776.5, 1251.8], [775.6, 1251.8], [768.9, 1251.9], [760.9, 1252.1], [754.4, 1253.1], [752.7, 1256.9], [755.5, 1263.4], [759.1, 1270.5], [762.1, 1277.8], [763.7, 1285.5], [763.4, 1293.1], [760.0, 1299.1], [753.7, 1303.0], [747.2, 1306.7], [744.1, 1312.0], [745.4, 1318.2], [747.1, 1324.6], [744.5, 1328.8], [737.8, 1329.8], [729.9, 1329.7], [722.0, 1328.8], [714.3, 1327.2], [706.5, 1326.3], [698.5, 1326.2], [690.6, 1326.1], [683.8, 1324.9], [680.4, 1320.4], [679.8, 1312.9], [679.7, 1304.9], [679.7, 1296.9], [679.7, 1288.9], [679.7, 1280.9], [679.7, 1273.0], [679.7, 1265.0], [679.8, 1257.0], [679.8, 1249.0], [679.8, 1241.0], [679.9, 1233.0], [680.0, 1225.0], [680.2, 1217.0], [681.5, 1209.3], [683.3, 1202.1], [682.4, 1195.5], [679.0, 1189.1], [675.9, 1182.9], [673.6, 1176.5], [670.4, 1171.7], [664.3, 1170.1], [657.6, 1171.3], [654.1, 1175.8], [653.5, 1183.1], [653.5, 1191.1], [653.6, 1199.1], [653.7, 1207.1], [653.8, 1215.1], [653.9, 1222.8], [653.9, 1226.5], [653.9, 1222.7], [653.8, 1215.0], [653.7, 1207.0], [653.6, 1199.0], [653.5, 1191.0], [653.5, 1183.0], [652.8, 1175.6], [649.2, 1171.0], [642.3, 1169.5], [634.3, 1168.9], [626.3, 1168.4], [618.4, 1167.9], [610.4, 1167.4], [602.9, 1166.4], [598.2, 1162.9], [597.0, 1156.1], [597.0, 1148.2], [597.1, 1140.2], [597.2, 1132.2], [597.9, 1124.8], [601.5, 1120.4], [608.4, 1119.3], [616.4, 1119.3], [624.4, 1119.3], [632.4, 1119.3], [640.4, 1119.4], [647.6, 1118.6], [651.9, 1114.7], [652.9, 1107.6], [652.9, 1099.6], [652.9, 1091.6], [652.9, 1083.6], [652.8, 1075.6], [652.7, 1067.6], [652.6, 1059.6], [652.5, 1051.7], [652.5, 1043.7], [652.5, 1035.7], [652.5, 1027.7], [652.4, 1019.7], [652.4, 1011.7], [652.4, 1003.7], [652.4, 995.7], [652.3, 987.7], [652.3, 979.7], [652.3, 971.7], [652.2, 963.7], [652.2, 955.7], [652.2, 947.7], [652.2, 939.7], [652.1, 931.7], [652.1, 923.7], [652.1, 915.7], [652.1, 907.7], [652.0, 899.7], [652.0, 891.7], [651.9, 883.7], [651.8, 875.7], [651.8, 867.7], [651.7, 859.7], [652.3, 852.2], [655.7, 847.6], [662.5, 846.2], [670.5, 846.0], [678.5, 845.9], [686.5, 845.7], [694.5, 845.6], [702.5, 845.4], [710.5, 845.3], [718.5, 845.1], [726.5, 845.0], [734.4, 844.8], [742.4, 844.7], [750.4, 844.5], [758.4, 844.4], [766.4, 844.2], [774.4, 844.2], [782.4, 844.6], [790.3, 845.1], [798.3, 845.0], [806.3, 844.8], [814.1, 844.6], [821.9, 844.1], [829.7, 843.6], [837.7, 843.4], [845.7, 843.4], [853.7, 843.3], [861.7, 843.2], [869.7, 843.1], [877.7, 843.0], [885.7, 842.9], [893.7, 842.8], [901.7, 842.7], [909.7, 842.6], [917.7, 842.6], [925.7, 842.5], [933.7, 842.4], [941.7, 842.3], [949.7, 842.1], [957.7, 841.9], [965.7, 841.6], [973.7, 841.4], [981.7, 841.2], [989.7, 840.9], [997.7, 840.7], [1005.7, 840.5], [1013.7, 840.2], [1021.6, 840.0], [1029.6, 839.8], [1037.6, 839.6], [1045.6, 839.4], [1053.6, 839.2], [1061.6, 839.0], [1069.6, 838.8], [1077.6, 838.6], [1085.6, 838.3], [1093.6, 838.1], [1101.6, 838.0], [1109.6, 837.8], [1117.6, 837.6], [1125.6, 837.5], [1133.6, 837.3], [1141.6, 837.2], [1149.6, 837.0], [1157.6, 836.8], [1165.6, 836.6], [1173.6, 836.2], [1181.4, 835.9], [1187.1, 834.1], [1189.4, 828.7], [1192.0, 823.2], [1198.1, 821.0], [1206.0, 820.7], [1214.0, 820.6], [1221.8, 820.8], [1228.9, 822.8], [1235.5, 826.6], [1242.6, 829.6], [1250.4, 830.4], [1258.3, 830.4], [1266.3, 830.3], [1274.3, 830.2], [1282.3, 830.2], [1290.3, 830.1], [1298.3, 830.0], [1306.3, 829.9], [1314.3, 829.8], [1322.3, 829.8], [1330.3, 829.7], [1338.3, 829.7], [1344.9, 831.0], [1348.1, 835.9], [1348.6, 843.4], [1348.9, 851.3], [1350.0, 857.7], [1349.6, 861.2], [1344.4, 862.5], [1338.6, 864.1], [1337.8, 868.4], [1340.5, 874.5], [1344.5, 879.3], [1348.9, 881.3]], "m": 3100}, "hotel": null, "hotel_ll": [35.016823, 135.759277], "core": "M664,1352L670,1376L683,1398L701,1415L723,1426L748,1430L772,1427L795,1416L824,1384L833,1355L831,1322L852,1300L864,1275L866,1237L853,1206L828,1181L792,1168L751,1173L721,1193L699,1173L668,1160L635,1161L607,1173L587,1191L572,1218L568,1245L574,1275L588,1299L612,1318L638,1328L666,1329L664,1352Z", "fringe": "M505,1306L515,1345L530,1374L557,1404L595,1427L631,1437L655,1462L690,1483L722,1492L762,1494L791,1489L821,1476L854,1452L875,1427L893,1387L899,1346L926,1294L931,1239L925,1207L906,1167L879,1137L851,1119L799,1103L765,1103L726,1113L684,1097L640,1095L584,1111L556,1129L536,1150L509,1202L504,1231L505,1306Z"}, E = {"picks": [{"x": 782, "y": 1252, "g": "sight", "k": "Flea market at a temple", "n": "Shimai-Kōbō market", "t": "rec", "src": [["Discover Kyoto (Shimai-Kōbō, 21 December)", "https://www.discoverkyoto.com/event-calendar/december/shimai-kobo-toji/"], ["iwafu (Kōbō market dates and stalls)", "https://www.iwafu.com/en/events/1033978"], ["Japan Visitor (Tō-ji market)", "https://www.japanvisitor.com/japan-travel/travel-toji-market"], ["Our trip guides (Itinerary, Vintage, Temples & Zen Gardens)", "https://claude.ai/artifact/B6JMT4w4LR18zCZW47kTDv"]], "h": "", "w": "", "d": "The 21st of every month is Kōbō-san day at Tō-ji; December's is the last and biggest of the year. Around 1,000 stalls on the temple grounds: old kimono and textiles, ceramics, tools, antiques, plants and food. Cash; free entry.", "tr": "", "why": "Chosen because 4 independent guides recommend it.", "ap": false, "ph": [], "wk": null, "on": null, "off": 0, "offdir": "", "la": 34.98069, "lo": 135.74907, "plan": "market"}, {"x": 749, "y": 1345, "g": "sight", "k": "Pagoda", "n": "Five-storey Pagoda", "t": "rec", "src": [["Tō-ji (official visitor information)", "https://toji.or.jp/en/location/index.html"], ["Our trip guides (Itinerary, Vintage, Temples & Zen Gardens)", "https://claude.ai/artifact/B6JMT4w4LR18zCZW47kTDv"]], "h": "", "w": "", "d": "Japan's tallest wooden tower, 55 m, the symbol of Kyoto since the 1600s.", "tr": "", "why": "Chosen because 2 independent guides recommend it.", "ap": false, "ph": [], "wk": null, "on": null, "off": 0, "offdir": "", "la": 34.97987, "lo": 135.74872, "plan": "pagoda"}, {"x": 653, "y": 1244, "g": "sight", "k": "Temple hall", "n": "Kōdō (Lecture Hall)", "t": "rec", "src": [["Tō-ji (official visitor information)", "https://toji.or.jp/en/location/index.html"], ["Our trip guides (Itinerary, Vintage, Temples & Zen Gardens)", "https://claude.ai/artifact/B6JMT4w4LR18zCZW47kTDv"]], "h": "", "w": "", "d": "Holds a 3D mandala of 21 statues, among the oldest in Japan. Halls open 8:30–16:00 in winter (about ¥500–¥800, check at the gate).", "tr": "", "why": "Chosen because 2 independent guides recommend it.", "ap": false, "ph": [], "wk": null, "on": null, "off": 0, "offdir": "", "la": 34.98076, "lo": 135.74769, "plan": "kodo"}, {"x": 654, "y": 1289, "g": "sight", "k": "Temple hall", "n": "Kondō (Main Hall)", "t": "look", "src": [["Tō-ji (official visitor information)", "https://toji.or.jp/en/location/index.html"]], "h": "", "w": "", "d": "The main hall, rebuilt in 1603, with the Medicine Buddha.", "tr": "", "why": "One trusted guide recommends it, so it is worth a look if you are nearby.", "ap": false, "ph": [], "wk": null, "on": null, "off": 0, "offdir": "", "la": 34.98036, "lo": 135.7477, "plan": "kondo"}], "wards": [], "kb": [{"x": 1341, "y": 435, "k": "7", "h": "", "la": 34.98787, "lo": 135.755071, "wk": null}, {"x": 768, "y": 240, "k": "7", "h": "24/7", "la": 34.989585, "lo": 135.748929, "wk": null}, {"x": 1122, "y": 303, "k": "f", "h": "24/7", "la": 34.989033, "lo": 135.752724, "wk": null}, {"x": 632, "y": 2065, "k": "7", "h": "", "la": 34.973543, "lo": 135.747466, "wk": null}, {"x": 1366, "y": 819, "k": "7", "h": "24/7", "la": 34.984497, "lo": 135.755341, "wk": null}, {"x": 1797, "y": 435, "k": "f", "h": "24/7", "la": 34.98787, "lo": 135.759966, "wk": null}, {"x": 1764, "y": 988, "k": "f", "h": "24/7", "la": 34.983007, "lo": 135.759608, "wk": null}, {"x": 1456, "y": 619, "k": "7", "h": "Mo-Su 06:30-23:00", "la": 34.986255, "lo": 135.756311, "wk": null}, {"x": 1708, "y": 735, "k": "7", "h": "", "la": 34.985234, "lo": 135.759015, "wk": null}, {"x": 1891, "y": 126, "k": "f", "h": "", "la": 34.99059, "lo": 135.760977, "wk": null}, {"x": 1889, "y": 385, "k": "7", "h": "", "la": 34.988308, "lo": 135.760949, "wk": null}, {"x": 1761, "y": 1172, "k": "f", "h": "", "la": 34.981388, "lo": 135.75958, "wk": null}, {"x": 1859, "y": 1396, "k": "7", "h": "", "la": 34.979423, "lo": 135.760636, "wk": null}, {"x": 1743, "y": 688, "k": "7", "h": "", "la": 34.985642, "lo": 135.759386, "wk": null}, {"x": 1513, "y": 297, "k": "f", "h": "", "la": 34.989081, "lo": 135.756915, "wk": null}, {"x": 1214, "y": 603, "k": "7", "h": "", "la": 34.986393, "lo": 135.753714, "wk": null}, {"x": 1817, "y": 776, "k": "7", "h": "", "la": 34.984874, "lo": 135.760179, "wk": null}, {"x": 331, "y": 433, "k": "f", "h": "", "la": 34.987891, "lo": 135.744236, "wk": null}, {"x": 1195, "y": 867, "k": "f", "h": "24/7", "la": 34.984075, "lo": 135.75351, "wk": null}, {"x": 1919, "y": 851, "k": "7", "h": "24/7", "la": 34.984209, "lo": 135.761276, "wk": null}, {"x": 217, "y": 269, "k": "7", "h": "", "la": 34.989329, "lo": 135.743016, "wk": null}, {"x": 1528, "y": 672, "k": "7", "h": "Mo-Su,PH 06:30-21:30", "la": 34.985788, "lo": 135.757082, "wk": null}, {"x": 1649, "y": 952, "k": "7", "h": "24/7", "la": 34.983324, "lo": 135.758381, "wk": null}, {"x": 1739, "y": 629, "k": "7", "h": "Mo-Su,PH 06:30-23:30", "la": 34.986168, "lo": 135.75934, "wk": null}, {"x": 1824, "y": 680, "k": "7", "h": "", "la": 34.985718, "lo": 135.760257, "wk": null}, {"x": 830, "y": 448, "k": "7", "h": "", "la": 34.987754, "lo": 135.749586, "wk": null}, {"x": 1736, "y": 2045, "k": "f", "h": "", "la": 34.973713, "lo": 135.759311, "wk": null}, {"x": 98, "y": 1893, "k": "7", "h": "24/7", "la": 34.97505, "lo": 135.741733, "wk": null}], "ch": [{"n": "Megane Ichiba", "kind": "Discount megastore", "la": 34.982786, "lo": 135.754548, "h": "Mo-Su,PH 10:00-21:00", "d": "Huge discount store: snacks, sweets, cosmetics, gadgets and souvenirs. Tax-free with a passport; often open very late.", "x": 1292, "y": 1013, "wk": null}, {"n": "GU", "kind": "Clothes shop", "la": 34.983645, "lo": 135.760291, "h": "", "d": "UNIQLO's cheaper, more fashion-led sister brand.", "x": 1827, "y": 916, "wk": null}, {"n": "ABC MART Mega Stage", "kind": "Discount megastore", "la": 34.983333, "lo": 135.754351, "h": "", "d": "Huge discount store: snacks, sweets, cosmetics, gadgets and souvenirs. Tax-free with a passport; often open very late.", "x": 1274, "y": 951, "wk": null}, {"n": "UNIQLO", "kind": "Clothes shop", "la": 34.984698, "lo": 135.757904, "h": "Mo-Su,PH 09:00-21:00", "d": "Japan's big basics brand; handy for HEATTECH thermals in December.", "x": 1605, "y": 796, "wk": null}, {"n": "Daiso", "kind": "100-yen shop", "la": 34.982607, "lo": 135.756073, "h": "Mo-Su 10:00-21:00", "d": "100-yen shop: kitchen bits, stationery, snacks and cheap fun gifts (most items 110 yen).", "x": 1434, "y": 1034, "wk": null}, {"n": "Isetan", "kind": "Department store", "la": 34.985813, "lo": 135.756984, "h": "Mo-Su 10:00-20:00", "d": "Big department store with a basement food hall (depachika) for sweets, bento and beautifully wrapped gifts.", "x": 1519, "y": 669, "wk": null}, {"n": "Kintetsu mall Miyakomichi", "kind": "Department store", "la": 34.984471, "lo": 135.75689, "h": "", "d": "Big department store with a basement food hall (depachika) for sweets, bento and beautifully wrapped gifts.", "x": 1510, "y": 822, "wk": null}, {"n": "Don Quijote", "kind": "Discount megastore", "la": 34.989117, "lo": 135.759227, "h": "", "d": "Huge discount store: snacks, sweets, cosmetics, gadgets and souvenirs. Tax-free with a passport; often open very late.", "x": 1728, "y": 293, "wk": null}, {"n": "MUJI", "kind": "Homeware and clothes", "la": 34.982173, "lo": 135.754434, "h": "Mo-Su 10:00-21:00", "d": "MUJI: simple homeware, stationery, snacks and clothes.", "x": 1281, "y": 1083, "wk": null}, {"n": "Yodobashi Camera", "kind": "Electronics store", "la": 34.988236, "lo": 135.758949, "h": "Mo-Su 09:30-22:00", "d": "Big electronics store: cameras, gadgets, toys and travel adaptors. Tax-free with a passport.", "x": 1702, "y": 393, "wk": null}], "labels": {"roads": [{"t": "National Highway Route 1", "x": 507, "y": 1704, "a": -87.8}, {"t": "Horikawa Street", "x": 1146, "y": 143, "a": 89.3}, {"t": "Kujō Street", "x": 433, "y": 1430, "a": -2.9}, {"t": "Aburanokoji Street", "x": 1219, "y": 1335, "a": -89.2}, {"t": "Omiya Street", "x": 802, "y": 936, "a": 89.7}, {"t": "Ōmiya Street", "x": 800, "y": 706, "a": 89.0}, {"t": "Karasuma Street", "x": 1771, "y": 1484, "a": -89.2}, {"t": "Kujo Street", "x": 1314, "y": 1392, "a": -0.8}, {"t": "Shichijō Street", "x": 883, "y": 286, "a": -1.2}, {"t": "Shiokōji Street", "x": 1284, "y": 520, "a": 0.0}, {"t": "Aburanokōji Street", "x": 1213, "y": 929, "a": 89.9}, {"t": "Aburanokoji street", "x": 1204, "y": 2029, "a": -88.0}, {"t": "Omiya street", "x": 780, "y": 1923, "a": -88.5}, {"t": "Hachijō Street", "x": 880, "y": 827, "a": -0.2}, {"t": "Kizuyabashi Street", "x": 428, "y": 437, "a": -0.7}, {"t": "Mibugawa Street", "x": 502, "y": 337, "a": -86.2}, {"t": "Nishinotōin Street", "x": 1355, "y": 209, "a": 89.5}, {"t": "Shinmachi street", "x": 1520, "y": 1500, "a": 85.9}, {"t": "Mibu Street", "x": 516, "y": 1363, "a": 89.0}, {"t": "Hudanotsuji dori", "x": 589, "y": 1772, "a": 1.1}], "places": [{"t": "Kyoto Stn", "x": 1685, "y": 722, "w": "stn"}, {"t": "Jujo Stn", "x": 1095, "y": 2044, "w": "stn"}, {"t": "Toji Stn", "x": 1109, "y": 1347, "w": "stn"}, {"t": "Umekoji-Kyotonishi Stn", "x": 234, "y": 346, "w": "stn"}, {"t": "Kujo Stn", "x": 1774, "y": 1424, "w": "stn"}, {"t": "Kyōto Stn", "x": 1806, "y": 626, "w": "stn"}, {"t": "Shimai-Kōbō market", "x": 782, "y": 1252, "w": "site"}, {"t": "Five-storey Pagoda", "x": 749, "y": 1345, "w": "site"}, {"t": "Kōdō (Lecture Hall)", "x": 653, "y": 1244, "w": "site"}]}};
+const COL = {food:'#C2643A', coffee:'#7A5230', shop:'#4C6A8A', sight:'#9A7434'};
+const GN = {sight:'Sights', food:'Restaurants & food', coffee:'Coffee', shop:'Shops'};
+const ORDER = ['sight', 'food', 'coffee', 'shop'];
+let on = new Set(ORDER);
+const T = Object.assign(D.walk ? {walk:true} : {}, D.hotel ? {streets:true, zone:true, ring:false} : {streets:true, zone:true});
+const TL = {walk:'Suggested walk', streets:'Best streets', zone:'Wander zone', ring:'10 min from hotel'};
+const CFG = {"city": "Kyoto", "area": "Tō-ji market", "day1": 8, "dayopts": [["Fr", "Fri 18 Dec"], ["Sa", "Sat 19 Dec"], ["Su", "Sun 20 Dec"]], "gq": "Minami Ward, Kyoto", "zones": [], "planOnly": true, "view": [356, 648, 1800, 1558], "hotel": "NOKU Kyoto", "hotelImg": "c_noku.jpg", "hotelWhen": "Fri 18 – Mon 21"};
+if (CFG.planOnly) { on = new Set(); }   // start with only our itinerary showing
+const DAYOPT = [['', 'Any day']].concat(CFG.dayopts);
+let day = '';
+const NS = 'http://www.w3.org/2000/svg';
+const ov = document.getElementById('ov');
+const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const gWard = el('g', {}), gZone = el('g', {}), gStreet = el('g', {}), gRing = el('g', {}), gWl = el('g', {'pointer-events':'none'}), gPts = el('g', {}), gPins = el('g', {});
+[gWard, gZone, gStreet, gRing, gWl].forEach(g => ov.appendChild(g));
+// ward borders and names, styled like the trip maps
+const wLab = [];
+E.wards.forEach(w => {
+  gWard.appendChild(el('path', {d:w.d, fill:w.col, 'fill-opacity':.16, stroke:w.dark, 'stroke-opacity':.7, 'stroke-width':5, 'stroke-linejoin':'round'}));
+  const t = el('text', {x:w.lx, y:w.ly, 'text-anchor':'middle', 'font-family':'Montserrat', 'font-weight':700, 'letter-spacing':6, fill:w.dark, 'fill-opacity':.85}); t.textContent = w.lab.toUpperCase(); gWl.appendChild(t); wLab.push(t);
+});
+gZone.appendChild(el('path', {d: D.fringe, fill:'#B59F86', 'fill-opacity':'.12', 'fill-rule':'evenodd'}));
+gZone.appendChild(el('path', {d: D.core, fill:'#B59F86', 'fill-opacity':'.22', 'fill-rule':'evenodd'}));
+const stEl = {}, stLab = [];
+D.streets.forEach(st => { const p = el('path', {d: st.d, fill:'none', stroke:'#7A6248', 'stroke-width':'14', 'stroke-linecap':'round', 'stroke-linejoin':'round', 'stroke-opacity':'.75', class:'pt'}); gStreet.appendChild(p); stEl[st.id] = p;
+  p.addEventListener('mouseenter', () => { p.setAttribute('stroke-opacity', 1); if (!locked) showStreet(st); }); p.addEventListener('mouseleave', () => p.setAttribute('stroke-opacity', .75)); });
+const gStLab = el('g', {'pointer-events':'none'}); ov.appendChild(gStLab);
+// map labels: main road names and landmarks, like a normal street map
+const LBL = E.labels || {roads:[], places:[]}, gMapLab = el('g', {'pointer-events':'none'}); ov.insertBefore(gMapLab, gWl);
+const mapLab = [];
+LBL.roads.forEach(r => { const t = el('text', {x:r.x, y:r.y, 'text-anchor':'middle', 'font-family':'Montserrat', 'font-weight':500, fill:'#6E6A64', stroke:'#FFFFFF', 'paint-order':'stroke', transform:`rotate(${r.a} ${r.x} ${r.y})`}); t.textContent = r.t; t.dataset.k = 'r'; gMapLab.appendChild(t); mapLab.push(t); });
+LBL.places.forEach(p => { const t = el('text', {x:p.x, y:p.y, 'text-anchor':'middle', 'font-family':'Montserrat', 'font-weight':600, fill: p.w === 'water' ? '#4E86AE' : p.w === 'stn' ? '#7A5A63' : '#5F5446', stroke: p.w === 'water' ? 'none' : '#F2EFE9', 'paint-order':'stroke', 'font-style': p.w === 'water' ? 'italic' : 'normal'}); t.textContent = p.t; t.dataset.k = p.w; gMapLab.appendChild(t); mapLab.push(t); });
+D.streets.forEach(st => { const t = el('text', {x: (st.bb[0] + st.bb[2]) / 2, y: (st.bb[1] + st.bb[3]) / 2, 'text-anchor':'middle', 'font-family':'Montserrat', 'font-weight':700, 'letter-spacing':1.5, fill:'#5E4A35', stroke:'#F7F5F1', 'stroke-width':6, 'paint-order':'stroke'}); t.textContent = st.name.toUpperCase(); gStLab.appendChild(t); stLab.push(t); });
+const gWalk = el('g', {}); ov.appendChild(gWalk);
+if (D.walk) {
+  const WD = 'M' + D.walk.pts.map(p => p.join(',')).join('L');
+  const NAVY = '#23303F';
+  gWalk.appendChild(el('path', {d: WD, fill:'none', stroke:NAVY, 'stroke-opacity':.16, 'stroke-width':22, 'stroke-linecap':'round', 'stroke-linejoin':'round'}));
+  gWalk.appendChild(el('path', {d: WD, fill:'none', stroke:'#fff', 'stroke-width':8, 'stroke-linecap':'round', 'stroke-linejoin':'round'}));
+  const wl = el('path', {d: WD, fill:'none', stroke:NAVY, 'stroke-width':4.5, 'stroke-linecap':'round', 'stroke-linejoin':'round'}); gWalk.appendChild(wl);
+  // arrowheads every ~140 m so the direction is clear without labels
+  const L = wl.getTotalLength(), stepA = 140 / D.mpp;
+  for (let d = stepA / 2; d < L; d += stepA) { const p = wl.getPointAtLength(d), q = wl.getPointAtLength(Math.min(L, d + 6)), r = wl.getPointAtLength(Math.max(0, d - 6));
+    gWalk.appendChild(el('path', {d:'M-7,-8L6,0L-7,8Z', fill:NAVY, stroke:'#fff', 'stroke-width':2, 'stroke-linejoin':'round', transform:`translate(${p.x},${p.y}) rotate(${Math.atan2(q.y - r.y, q.x - r.x) * 180 / Math.PI})`})); }
+  // a wide invisible line on top so hovering anywhere near the walk shows what it is
+  const hit = el('path', {d: WD, fill:'none', stroke:'#000', 'stroke-opacity':0, 'stroke-width':26, class:'pt'}); gWalk.appendChild(hit);
+  hit.addEventListener('mouseenter', () => { if (!locked) showWalk(); });
+  hit.addEventListener('click', e => { e.stopPropagation(); locked = false; showWalk(); locked = true; });
+}
+function showWalk() { cur = null;
+  const W = D.walk, paras = (W.text || []).map(p => `<p class="ds" style="margin-top:12px">${p}</p>`).join('');
+  info.innerHTML = `<div class="tx"><p class="kk" style="color:#23303F">Suggested walk · Day ${W.day} · about ${(W.m / 1000).toFixed(1)} km</p>${paras}<p class="ln" style="margin-top:14px">The line follows the guides' best streets and passes the places on this map; arrows show the direction. Wander off it as you like.</p></div>`;
+}
+ov.appendChild(gPts); ov.appendChild(gPins);
+const ringR = 10 * 75 / 1.3 / D.mpp;
+if (D.hotel) gRing.appendChild(el('circle', {cx:D.hotel[0], cy:D.hotel[1], r:ringR, fill:'#23303F', 'fill-opacity':'.05', stroke:'#23303F', 'stroke-width':'3', 'stroke-dasharray':'12 10'}));
+// opening hours (OpenStreetMap format, common cases only)
+const DAYS = ['Mo','Tu','We','Th','Fr','Sa','Su'];
+function openOn(h, d) {
+  if (!h) return null; if (h.trim() === '24/7') return true;
+  let res = null;
+  for (let r of h.split(';')) {
+    r = r.trim(); if (!r || /^(PH|SH)/.test(r)) continue;
+    const m = r.match(/^((?:[A-Z][a-z](?:-[A-Z][a-z])?,?)+)\s+(.*)$/);
+    let days = DAYS, rest = r;
+    if (m) { days = []; rest = m[2]; m[1].split(',').filter(Boolean).forEach(part => { const [a, b] = part.split('-'); const i = DAYS.indexOf(a), j = b ? DAYS.indexOf(b) : i; if (i < 0 || j < 0) return; for (let k = i; ; k = (k + 1) % 7) { days.push(DAYS[k]); if (k === j) break; } }); }
+    else if (!/\d/.test(r)) continue;
+    if (!days.includes(d)) continue;
+    res = !/off|closed/.test(rest);
+  }
+  return res;
+}
+const DN = {Mo:'Mon', Tu:'Tue', We:'Wed', Th:'Thu', Fr:'Fri', Sa:'Sat', Su:'Sun'};
+const nice = h => h.replace(/Mo-Su\s*/g, 'Daily ').replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su)\b/g, m => DN[m]).replace(/(\d\d:\d\d)-(\d\d:\d\d)/g, '$1–$2').replace(/\boff\b/g, 'closed').replace(/;\s*/g, ' · ').replace(/,(?=\S)/g, ', ');
+const P = E.picks;
+P.forEach((p, i) => { p.i = i; });
+const dots = P.map(p => { const c = el('circle', {cx:p.x, cy:p.y, fill: p.t === 'rec' ? COL[p.g] : '#fff', stroke: p.t === 'rec' ? '#fff' : COL[p.g], class:'pt'});
+  c.addEventListener('mouseenter', () => { if (!locked) showPlace(p, c); }); c.addEventListener('mouseleave', () => { if (!locked) clearHL(); }); c.addEventListener('click', e => { e.stopPropagation(); locked = false; showPlace(p, c); locked = true; }); gPts.appendChild(c); return c; });
+// convenience stores (7-Eleven, FamilyMart): small squares, own filter
+const KB = E.kb || [], KBC = {'7':'#3C8C5A', 'f':'#2F78B4'}, KBN = {'7':'7-Eleven', 'f':'FamilyMart'};
+let kbOn = !CFG.planOnly;
+const gKb = el('g', {}); gPts.parentNode.insertBefore(gKb, gPts);
+const kbs = KB.map(q => { const r = el('rect', {fill:KBC[q.k], stroke:'#fff', class:'pt', rx:1});
+  r.addEventListener('mouseenter', () => { if (!locked) showKb(q); }); r.addEventListener('click', e => { e.stopPropagation(); locked = false; showKb(q); locked = true; }); gKb.appendChild(r); return r; });
+// big-name chain stores (Don Quijote, Daiso, UNIQLO...): own filter
+const CH = E.ch || [], CHC = '#8A5A9E';
+let chOn = !CFG.planOnly;
+const gCh = el('g', {}); gPts.parentNode.insertBefore(gCh, gPts);
+const chs = CH.map(q => { const r = el('rect', {fill:CHC, stroke:'#fff', class:'pt', rx:1, transform:''});
+  r.addEventListener('mouseenter', () => { if (!locked) showCh(q); }); r.addEventListener('click', e => { e.stopPropagation(); locked = false; showCh(q); locked = true; }); gCh.appendChild(r); return r; });
+// trip plan pins + hotel
+const pins = [];
+function pinG(x, y, lab, kind) {
+  const g = el('g', {class:'pt'}); const fill = kind === 'h' ? '#B59F86' : kind === 'o' ? '#fff' : kind === 'd2' ? '#5E7389' : '#23303F', tc = kind === 'o' ? '#23303F' : '#F7F5F1';
+  if (kind === 'o') { g.appendChild(el('circle', {r:12, fill:'#fff', stroke:'#3F8F87', 'stroke-width':5})); g.appendChild(el('circle', {r:4.5, fill:'#3F8F87'})); g.dataset.x = x; g.dataset.y = y; gPins.appendChild(g); pins.push(g); return g; }
+  g.appendChild(el('circle', {r:17, fill, stroke: kind === 'o' ? '#23303F' : '#fff', 'stroke-width':3}));
+  const t = el('text', {y:6, 'text-anchor':'middle', 'font-family':'Montserrat', 'font-weight':600, 'font-size':16, fill:tc}); t.textContent = lab; g.appendChild(t);
+  g.dataset.x = x; g.dataset.y = y; gPins.appendChild(g); pins.push(g); return g;
+}
+const MAINDAY = D.walk ? D.walk.day : CFG.day1;
+D.plan.forEach(p => { const g = pinG(p.x, p.y, p.lab, p.opt ? 'o' : (p.day && p.day !== MAINDAY) ? 'd2' : 's'); g.addEventListener('mouseenter', () => { if (!locked) showPlan(p); }); });
+if (D.hotel) pinG(D.hotel[0], D.hotel[1], 'H', 'h').addEventListener('mouseenter', () => { if (!locked) showHotel(); });
+// ----- zoom and pan
+const map = document.getElementById('map'), inner = document.getElementById('inner');
+let s = 0.5, tx = 0, ty = 0;
+function clamp() { tx = Math.min(0, Math.max(VW - 2016 * s, tx)); ty = Math.min(0, Math.max(VH - 2160 * s, ty)); }
+function apply() {
+  clamp(); inner.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+  const rs = 5.5 + 3 * (s - 0.5);            // on-screen dot radius grows as you zoom in (5.5 px → 16 px)
+  dots.forEach((c, i) => { const r = (P[i].t === 'rec' ? rs + 1.5 : rs) / s; c.setAttribute('r', r); c.setAttribute('stroke-width', (P[i].t === 'rec' ? 1.6 : 2.4) / s); });
+  if (hlDot) hlDot.setAttribute('stroke-width', 3.5 / s);
+  const ks = (4.2 + 2.2 * (s - 0.5)) / s; chs.forEach((r, i) => { const k2 = ks * 1.15; r.setAttribute('x', CH[i].x - k2); r.setAttribute('y', CH[i].y - k2); r.setAttribute('width', 2 * k2); r.setAttribute('height', 2 * k2); r.setAttribute('stroke-width', 1.3 / s); r.setAttribute('transform', `rotate(45 ${CH[i].x} ${CH[i].y})`); });
+  kbs.forEach((r, i) => { r.setAttribute('x', KB[i].x - ks); r.setAttribute('y', KB[i].y - ks); r.setAttribute('width', 2 * ks); r.setAttribute('height', 2 * ks); r.setAttribute('stroke-width', 1.3 / s); });
+  pins.forEach(g => g.setAttribute('transform', `translate(${g.dataset.x},${g.dataset.y}) scale(${0.85 / s})`));
+  Object.values(stEl).forEach(p => p.setAttribute('stroke-width', 7 / s)); stLab.forEach(t => { t.setAttribute('font-size', 13 / s); t.setAttribute('stroke-width', 5 / s); t.setAttribute('dy', -14 / s); t.style.display = s >= 1.1 ? '' : 'none'; });
+  gWard.querySelectorAll('path').forEach(p => p.setAttribute('stroke-width', 3.5 / s));
+  mapLab.forEach(t => { const fs = (t.dataset.k === 'r' ? 11.5 : 12.5) / s; t.setAttribute('font-size', fs); t.setAttribute('stroke-width', 3.5 / s); t.setAttribute('dy', t.dataset.k === 'r' ? fs * 0.35 : -16 / s); t.style.display = ((t.dataset.k === 'r' || t.dataset.k === 'stn') && s < 0.75) ? 'none' : ''; });
+  wLab.forEach(t => { t.setAttribute('font-size', Math.max(30, 34 / s)); t.setAttribute('letter-spacing', Math.max(5, 6 / s)); });
+}
+function zoomAt(f, cx, cy) { const ns = Math.min(4, Math.max(0.5, s * f)); tx = cx - (cx - tx) * ns / s; ty = cy - (cy - ty) * ns / s; s = ns; apply(); }
+const sc = () => EMB ? 1 : document.getElementById('stage').getBoundingClientRect().width / 1920;
+map.addEventListener('wheel', e => { e.preventDefault(); const b = map.getBoundingClientRect(), k = sc(); zoomAt(e.deltaY < 0 ? 1.18 : 1 / 1.18, (e.clientX - b.left) / k, (e.clientY - b.top) / k); }, {passive:false});
+let drag = null;
+map.addEventListener('click', e => { if (!e.target.closest('.pt') && (!drag0 || Math.abs(tx - drag0.tx) + Math.abs(ty - drag0.ty) < 3)) locked = false; });
+let drag0 = null;
+map.addEventListener('pointerdown', e => { drag0 = {tx, ty}; if (e.target.closest('.zb')) return; drag = {x:e.clientX, y:e.clientY, tx, ty}; map.classList.add('drag'); });
+window.addEventListener('pointermove', e => { if (!drag) return; const k = sc(); tx = drag.tx + (e.clientX - drag.x) / k; ty = drag.ty + (e.clientY - drag.y) / k; apply(); });
+window.addEventListener('pointerup', () => { drag = null; map.classList.remove('drag'); });
+document.getElementById('zin').onclick = () => zoomAt(1.5, VW / 2, VH / 2);
+document.getElementById('zout').onclick = () => zoomAt(1 / 1.5, VW / 2, VH / 2);
+function zoomTo(bb) { const [x0, y0, x1, y1] = bb, pad = 120; s = Math.min(4, Math.max(0.5, Math.min(VW / (x1 - x0 + pad * 2), VH / (y1 - y0 + pad * 2)))); tx = VW / 2 - (x0 + x1) / 2 * s; ty = VH / 2 - (y0 + y1) / 2 * s; apply(); }
+const home = () => zoomTo([Math.min(...P.map(p => p.x)), Math.min(...P.map(p => p.y)), Math.max(...P.map(p => p.x)), Math.max(...P.map(p => p.y))]);
+document.getElementById('zre').onclick = home;
+// ----- filters
+const st = p => day ? openOn(p.h, day) : null;
+function visible(p) { return on.has(p.g) && (!day || st(p) !== false); }
+const sel = document.getElementById('day');
+DAYOPT.forEach(([v, l], i) => { const o = document.createElement('option'); o.value = i; o.textContent = l; sel.appendChild(o); });
+sel.onchange = () => { day = DAYOPT[sel.value][0]; dlabel = DAYOPT[sel.value][1]; refresh(); };
+let dlabel = '';
+function refresh() {
+  P.forEach((p, i) => { const vis = visible(p); dots[i].style.display = vis ? '' : 'none'; dots[i].setAttribute('opacity', day && st(p) === null ? .45 : 1); });
+  gZone.style.display = T.zone ? '' : 'none'; gRing.style.display = T.ring ? '' : 'none';
+  gStreet.style.display = gStLab.style.display = T.streets ? '' : 'none'; gWalk.style.display = T.walk ? '' : 'none';
+  gKb.style.display = kbOn ? '' : 'none'; gCh.style.display = chOn ? '' : 'none';
+  const c = document.getElementById('cats'); c.innerHTML = '';
+  ORDER.forEach(g => { const n = P.filter(p => p.g === g && (!day || st(p) !== false)).length; const b = document.createElement('span'); b.className = 'ch' + (on.has(g) ? '' : ' off'); b.innerHTML = `<i style="background:${COL[g]}"></i>${GN[g]} <b>${n}</b>`; b.onclick = () => { on.has(g) ? on.delete(g) : on.add(g); refresh(); }; c.appendChild(b); });
+  if (KB.length) { const b = document.createElement('span'); b.className = 'ch' + (kbOn ? '' : ' off'); b.innerHTML = `<i style="background:${KBC['7']};border-radius:2px"></i><i style="background:${KBC.f};border-radius:2px;margin-left:-3px"></i>7-Eleven &amp; FamilyMart <b>${KB.length}</b>`; b.onclick = () => { kbOn = !kbOn; refresh(); }; c.appendChild(b); }
+  if (CH.length) { const b = document.createElement('span'); b.className = 'ch' + (chOn ? '' : ' off'); b.innerHTML = `<i style="background:${CHC};border-radius:1px;transform:rotate(45deg) scale(.85)"></i>Big chain stores <b>${CH.length}</b>`; b.onclick = () => { chOn = !chOn; refresh(); }; c.appendChild(b); }
+  const shut = day ? P.filter(p => on.has(p.g) && st(p) === false).length : 0, unk = day ? P.filter(p => on.has(p.g) && st(p) === null).length : 0;
+  document.getElementById('dnote').textContent = day ? `${shut} hidden as closed · ${unk} faded, hours not known` : 'Pick a day to hide places that are closed';
+  const t = document.getElementById('tg'); t.innerHTML = '';
+  Object.keys(T).forEach(k => { const l = document.createElement('label'); l.innerHTML = `<i class="sw${T[k] ? ' on' : ''}"></i>${TL[k]}`; l.onclick = () => { T[k] = !T[k]; refresh(); }; t.appendChild(l); });
+}
+// ----- info panel
+const info = document.getElementById('info');
+const HINT = '<div class="tx"><p class="hint">Hover over a dot, a numbered stop or a highlighted street to see what it is and why it is on the map.<br>Scroll or use + and − to zoom; drag to move around.<br>Click a dot to keep it selected; use + Add photo (or drop or paste an image on this panel) to add your own.</p></div>';
+info.innerHTML = '';
+let hlDot = null, cur = null; var locked = false;
+// ----- your own photos: stored with the page (assets + db), shown before the free-source photos
+const key = p => p.n.normalize('NFKD').replace(/[^\w]+/g, '_').toLowerCase();
+let ASSETS = null, DB = null, MY = {}, busy = '';
+(async () => {
+  try {
+    const [a, d] = await Promise.all([claude.use('assets'), claude.use('db')]);
+    if (!a || !d) return;
+    ASSETS = a; DB = d;
+    DB.collection('myphotos').onSnapshot(snap => {
+      MY = {}; (snap.docs || snap).forEach(doc => { const v = doc.data ? doc.data() : doc; MY[doc.id] = (v && v.items) || []; });
+      if (cur) showPlace(cur, dots[cur.i]);
+    }, () => {});
+    if (cur) showPlace(cur, dots[cur.i]);
+  } catch (e) {}
+})();
+function shrink(file) {
+  return new Promise((res, rej) => { const img = new Image(); img.onload = () => { const k = Math.min(1, 1400 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => b ? res(b) : rej(), 'image/jpeg', 0.86); URL.revokeObjectURL(img.src); }; img.onerror = rej; img.src = URL.createObjectURL(file); });
+}
+async function addPhotos(files) {
+  const p = cur; if (!p || !ASSETS) return;
+  const imgs = [...files].filter(f => f.type && f.type.startsWith('image/')); if (!imgs.length) return;
+  busy = 'Adding photo…'; showPlace(p, dots[p.i]);
+  try {
+    const items = [...(MY[key(p)] || [])];
+    for (const f of imgs) { const b = await shrink(f).catch(() => f); const r = await ASSETS.upload(b); items.push({id: r.id}); }
+    MY[key(p)] = items; await DB.doc('myphotos/' + key(p)).set({name: p.n, items}); busy = '';
+  } catch (e) { busy = 'Could not add that photo. Try a JPEG or PNG.'; }
+  if (cur === p) showPlace(p, dots[p.i]);
+}
+async function removePhoto(p, id) {
+  const items = (MY[key(p)] || []).filter(x => x.id !== id); MY[key(p)] = items; showPlace(p, dots[p.i]);
+  try { await DB.doc('myphotos/' + key(p)).set({name: p.n, items}); await ASSETS.delete(id); } catch (e) {}
+}
+const picker = document.createElement('input'); picker.type = 'file'; picker.accept = 'image/*'; picker.multiple = true; picker.style.display = 'none'; document.body.appendChild(picker);
+picker.onchange = () => { addPhotos(picker.files); picker.value = ''; };
+document.addEventListener('paste', e => { if (!cur || !ASSETS) return; const f = [...(e.clipboardData && e.clipboardData.files || [])]; if (f.length) { e.preventDefault(); addPhotos(f); } });
+const infoEl = document.getElementById('info');
+['dragenter', 'dragover'].forEach(t => infoEl.addEventListener(t, e => { if (!cur || !ASSETS) return; e.preventDefault(); infoEl.classList.add('drop'); }));
+['dragleave', 'drop'].forEach(t => infoEl.addEventListener(t, () => infoEl.classList.remove('drop')));
+infoEl.addEventListener('drop', e => { if (!cur || !ASSETS) return; e.preventDefault(); addPhotos(e.dataTransfer.files); });
+infoEl.addEventListener('click', e => { const x = e.target.closest('[data-rm]'); if (x && cur) { e.stopPropagation(); removePhoto(cur, x.dataset.rm); return; } if (e.target.closest('[data-add]')) picker.click(); });
+function clearHL() { if (hlDot) { const p = P[dots.indexOf(hlDot)]; hlDot.setAttribute('stroke', p.t === 'rec' ? '#fff' : COL[p.g]); apply(); hlDot = null; } }
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+const area = p => { for (const z of (CFG.zones || [])) if (p.la >= z[0] && p.la <= z[1] && p.lo >= z[2] && p.lo <= z[3]) return z[4]; return CFG.gq; };
+const earth = (la, lo) => `https://earth.google.com/web/@${(+la).toFixed(6)},${(+lo).toFixed(6)},15a,320d,35y,0h,65t,0r`;
+const EBTN = (la, lo) => `<a href="${earth(la, lo)}" target="_blank" rel="noopener" title="Opens a tilted 3D view in Google Earth">Google Earth 3D</a>`;
+const gmaps = p => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.n + ', ' + area(p));
+const PL = {site:'From its website', plan:'Trip photo', wiki:'Wikipedia', commons:'Wikimedia Commons'};
+function showPlace(p, c) {
+  clearHL(); c.setAttribute('stroke', '#23303F'); c.setAttribute('stroke-width', 3.5 / s); hlDot = c; cur = p;
+  const o = day ? openOn(p.h, day) : null;
+  const stt = !day ? '' : o === true ? `<span class="open">Open ${esc(dlabel)}</span>` : o === false ? `<span class="shut">Closed ${esc(dlabel)}</span>` : `<span>Hours not known</span>`;
+  const tier = p.t === 'rec' ? '<span class="tier">Recommended</span>' : '<span class="tier o">Worth a look</span>';
+  const where = (p.off ? `Just off the map to the ${p.offdir || 'edge'}, about ${Math.round(p.off / 50) * 50 + 100} m past the edge · ` : '') + (p.on ? `On ${esc(p.on)} · ` : '') + (p.wk ? `<b>${p.wk} min</b> walk from the hotel` : '') + (p.ap ? ' · map position approximate' : '');
+  const mine = (MY[key(p)] || []).map(x => `<div style="background-image:url('/_blob/${esc(x.id)}')"><span>Your photo</span><button class="x" data-rm="${esc(x.id)}" title="Remove this photo">×</button></div>`);
+  const free = p.ph.map(f => `<div style="background-image:url('${f[0] === 'plan' ? 'col' : 'photos'}/${f[1]}')"><span>${PL[f[0]]}</span></div>`);
+  const tiles = mine.concat(free).slice(0, 2);
+  const pics = tiles.length ? `<div class="ph below">${tiles.join('')}</div>` : '';
+  const links = (p.w ? `<a href="${esc(p.w)}" target="_blank" rel="noopener">Website</a>` : '') + `<a href="${gmaps(p)}" target="_blank" rel="noopener">Google Maps</a>` + EBTN(p.la, p.lo)
+    + (ASSETS ? `<button class="addb" data-add="1" title="Drop an image on this panel, paste it (Ctrl+V) or click to choose one">+ Add photo</button>` : '') + (busy ? `<span class="busy">${esc(busy)}</span>` : '');
+  const why = p.src.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ');
+  info.innerHTML = `<div class="tx"><p class="kk" style="color:${COL[p.g]}">${esc(p.k)}</p><p class="n nn">${esc(p.n)}</p>
+   <p class="ln">${where}${p.h ? ` · ${esc(nice(p.h))}` : ''}</p><div class="stat">${tier}${stt}</div>
+   ${p.d ? `<p class="ds">${esc(p.d)}</p>` : ''}${p.tr ? `<p class="ln"><b>Try:</b> ${esc(p.tr)}</p>` : ''}<p class="why">${esc(p.why)} Talked about in: ${why}</p><div class="lk">${links}</div></div>${pics}`;
+}
+function showKb(q) { cur = null; clearHL();
+  const h = q.h ? (/24\/7|00:00-24:00|00:00\+/.test(q.h) ? 'Open 24 hours' : 'Hours: ' + esc(nice(q.h))) : 'Most are open 24 hours';
+  const g = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(KBN[q.k] + ' ' + q.la + ',' + q.lo);
+  info.innerHTML = `<div class="tx"><p class="kk" style="color:${KBC[q.k]}">Convenience store</p><p class="n nn">${KBN[q.k]}</p><p class="ln">${q.wk ? `<b>${q.wk} min</b> walk from the hotel · ` : ''}${h}</p>
+   <p class="ds">Drinks, snacks, onigiri and hot food, plus an ATM that usually takes foreign cards (7-Eleven's reliably do).</p><div class="lk"><a href="${g}" target="_blank" rel="noopener">Google Maps</a>${EBTN(q.la, q.lo)}</div></div>`;
+}
+function showCh(q) { cur = null; clearHL();
+  const h = q.h ? (/24\/7/.test(q.h) ? 'Open 24 hours' : esc(nice(q.h))) : '';
+  const g = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q.n + ', ' + CFG.gq);
+  info.innerHTML = `<div class="tx"><p class="kk" style="color:${CHC}">${esc(q.kind)}</p><p class="n nn">${esc(q.n)}</p><p class="ln">${q.wk ? `<b>${q.wk} min</b> walk from the hotel` : ''}${h ? (q.wk ? ' · ' : '') + h : ''}</p>
+   <p class="ds">${esc(q.d)}</p><p class="why">A well-known chain, included because it's useful rather than recommended by a guide.</p><div class="lk"><a href="${g}" target="_blank" rel="noopener">Google Maps</a>${EBTN(q.la, q.lo)}</div></div>`;
+}
+function showPlan(p) { cur = null;
+  info.innerHTML = `${p.img ? `<img src="col/${esc(p.img)}" alt="">` : ''}<div class="tx">${p.k ? `<p class="kk" style="color:#23303F">${esc(p.k)}</p>` : ''}<p class="n nn">${esc(p.name)}</p><p class="ln" style="color:#23303F"><b>${p.opt ? 'Optional stop' : 'Stop ' + esc(p.lab)} on Day ${p.day || CFG.day1}</b>${p.time ? ' · ' + esc(p.time) : ''}</p>${p.d ? `<p class="ds">${esc(p.d)}</p>` : ''}${p.tr ? `<p class="ln"><b>Try:</b> ${esc(p.tr)}</p>` : ''}
+   ${p.best ? `<p class="ln"><b>Best time:</b> ${esc(p.best)}</p>` : ''}${p.hours ? `<p class="ln"><b>Hours:</b> ${esc(p.hours)}</p>` : ''}${p.allow ? `<p class="ln"><b>Allow:</b> ${esc(p.allow)}</p>` : ''}${(p.src && p.src.length) ? `<p class="why">Recommended by ${p.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(', ')}.</p>` : ''}<div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${p.la},${p.lo}" target="_blank" rel="noopener">Google Maps</a>${EBTN(p.la, p.lo)}</div></div>`;
+}
+function showHotel() { cur = null; info.innerHTML = `<img src="col/${CFG.hotelImg}" alt=""><div class="tx"><p class="k" style="color:#7A6248">Hotel</p><p class="n">${esc(CFG.hotel)}</p><p class="ln">${esc(CFG.hotelWhen)}. Switch on "10 min from hotel" to see roughly what is within a 10-minute walk.</p><div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CFG.hotel + ', ' + CFG.gq)}" target="_blank" rel="noopener">Google Maps</a>${EBTN(D.hotel_ll[0], D.hotel_ll[1])}</div></div>`; }
+function showStreet(st) { cur = null;
+  const n = P.filter(p => p.on === st.name).length;
+  const ph = st.ph || [];
+  const pics = ph.length ? `<div class="ph">${ph.slice(0, 2).map(f => `<div style="background-image:url('${f[0] === 'plan' ? 'col' : 'photos'}/${f[1]}')"><span>${PL[f[0]]}</span></div>`).join('')}</div>` : '';
+  info.innerHTML = `<div class="tx"><p class="kk" style="color:#7A6248">Street worth walking · ${st.len} m</p><p class="n nn">${esc(st.name)}</p><p class="ds">${esc(st.note)}</p>
+   ${n ? `<p class="ln"><b>${n}</b> of the picks are on this street.</p>` : ''}${(st.src && st.src.length) ? `<p class="ln">Recommended by ${st.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(', ')}.</p>` : ''}<div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(st.name + ', ' + CFG.gq)}" target="_blank" rel="noopener">Google Maps</a>${EBTN(st.la, st.lo)}</div></div>${pics.replace('class="ph"', 'class="ph below"')}`;
+}
+function fit() { if (EMB) return; const k = Math.min(innerWidth / 1920, innerHeight / 1080); const stg = document.getElementById('stage'); stg.style.transform = `translate(${(innerWidth - 1920 * k) / 2}px,${(innerHeight - 1080 * k) / 2}px) scale(${k})`; }
+addEventListener('resize', fit); fit();
+// inside the planner slideshow: pass slide-change keys up to the deck
+if (window.parent !== window) addEventListener('keydown', e => { if (['ArrowRight','ArrowLeft','PageUp','PageDown','Home',' '].includes(e.key)) { try { parent.dispatchEvent(new KeyboardEvent('keydown', {key: e.key})); } catch (_) {} } }); if (D.walk) showWalk();
+refresh(); if (CFG.view) { const [a0, o0, a1, o1] = CFG.view; zoomTo([a0, o0, a1, o1]); } else home();
+</script><script>
+// on the PC page the wheel moves the page; Ctrl + wheel (and a trackpad pinch) still zooms
+(function(){ let acc = 0, t = null;
+addEventListener('wheel', e => { let P; try { P = parent; } catch (x) { return; }
+  if (!P || P === window || !P.SCROLLMODE || e.ctrlKey) return;
+  if (e.target.closest && e.target.closest('#card')) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  acc += e.deltaY; clearTimeout(t); t = setTimeout(() => acc = 0, 200);
+  if (Math.abs(acc) > 50) { P.SCROLLSTEP(acc); acc = 0; } }, {capture: true, passive: false}); })();
+</script><script>
+if (EMB) {
+  const card = document.createElement('div'); card.id = 'card';
+  const x = document.createElement('button'); x.className = 'x0'; x.textContent = '\u2715'; x.title = 'Close';
+  x.onclick = e => { e.stopPropagation(); locked = false; };
+  card.appendChild(x); card.appendChild(document.getElementById('info'));
+  document.getElementById('map').appendChild(card);
+  card.addEventListener('pointerdown', e => e.stopPropagation()); card.addEventListener('wheel', e => e.stopPropagation());
+  card.addEventListener('click', e => e.stopPropagation());
+  // on the PC the card opens on the side away from what was clicked; if the place would still sit under it, the map slides it clear
+  let wasOn = false, lastPt = null;
+  document.getElementById('map').addEventListener('pointerdown', e => { const r = document.getElementById('map').getBoundingClientRect(); lastPt = {x: e.clientX - r.left, y: e.clientY - r.top}; }, true);
+  function placeCard() {
+    if (!lastPt || VW < 600) return; const right = lastPt.x < VW / 2;
+    card.style.left = right ? 'auto' : '72px'; card.style.right = right ? '18px' : 'auto';
+    const cw = 390, gap = 40, x0 = right ? VW - 18 - cw : 72, x1 = x0 + cw;
+    if (lastPt.x > x0 - gap && lastPt.x < x1 + gap) {
+      const free0 = right ? 0 : x1, free1 = right ? x0 : VW, want = (free0 + free1) / 2, dx = want - lastPt.x;
+      const t0 = tx, t1 = tx + dx, st = performance.now();
+      const step = n => { const k = Math.min(1, (n - st) / 280), q = 1 - Math.pow(1 - k, 3); tx = t0 + (t1 - t0) * q; apply(); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step); lastPt.x = want; }
+  }
+  // on a phone the page shows the card as a full sheet over everything; otherwise it sits over the map
+  let shown = '';
+  const sheet = () => { try { return parent !== window && parent.MOB && parent.SHOWCARD ? parent : null; } catch (e) { return null; } };
+  setInterval(() => { const pp = sheet(), on = !!locked;
+    if (!pp) { if (on && !wasOn) placeCard(); wasOn = on; document.documentElement.classList.toggle('lock', on); return; }
+    document.documentElement.classList.remove('lock');
+    if (on && info.innerHTML !== shown) { shown = info.innerHTML; pp.SHOWCARD(shown, location.pathname.replace(/[^/]*$/, ''), () => { locked = false; shown = ''; clearHL && clearHL(); }); }
+    else if (!on && shown) { shown = ''; pp.HIDECARD(); } }, 80);
+  addEventListener('resize', () => { const fresh = VW < 60 || VH < 60 || !window.VIEWED; const cx = (VW / 2 - tx) / s, cy = (VH / 2 - ty) / s; VW = innerWidth; VH = innerHeight; if (fresh) { if (VW > 60 && VH > 60) { startView(); window.VIEWED = true; } return; } tx = VW / 2 - cx * s; ty = VH / 2 - cy * s; apply(); });
+
+  // clicks on stop pins and streets open their card too (they only had hover before)
+  document.getElementById('ov').addEventListener('click', e => { const t = e.target.closest('.pt'); if (!t) return; locked = false; t.dispatchEvent(new MouseEvent('mouseenter')); locked = true; });
+  // touch: one finger drags (handled by the page), two fingers pinch-zoom; a tap near a dot counts as a tap on it
+  const P2 = new Map(); let pinch = null, down = null, tapHit = false;
+  const mapEl = document.getElementById('map');
+  mapEl.addEventListener('pointerdown', e => { P2.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (P2.size === 1) down = {x: e.clientX, y: e.clientY, t: Date.now()};
+    if (P2.size === 2) { const [a, b] = [...P2.values()]; pinch = {d: Math.hypot(a.x - b.x, a.y - b.y)}; drag = null; down = null; } }, true);
+  addEventListener('pointermove', e => { if (!P2.has(e.pointerId)) return; P2.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (pinch && P2.size >= 2) { const [a, b] = [...P2.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y), r = mapEl.getBoundingClientRect();
+      if (pinch.d > 0) zoomAt(d / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch.d = d; e.stopImmediatePropagation(); } }, true);
+  const up = e => { P2.delete(e.pointerId);
+    if (pinch) { if (P2.size < 2) { pinch = null; drag = null; } return; }
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8 && Date.now() - down.t < 600 && !e.target.closest('.pt') && !e.target.closest('#card') && !e.target.closest('.zb')) {
+      for (const [dx, dy] of [[0,0],[12,0],[-12,0],[0,12],[0,-12],[9,9],[-9,9],[9,-9],[-9,-9],[22,0],[-22,0],[0,22],[0,-22],[16,16],[-16,16],[16,-16],[-16,-16]]) {
+        const h = document.elementFromPoint(e.clientX + dx, e.clientY + dy), t = h && h.closest && h.closest('.pt');
+        if (t) { tapHit = true; t.dispatchEvent(new MouseEvent('click', {bubbles: true})); break; } } }
+    down = null; };
+  addEventListener('pointerup', up, true); addEventListener('pointercancel', e => { P2.delete(e.pointerId); pinch = null; down = null; }, true);
+  mapEl.addEventListener('click', e => { if (tapHit) { tapHit = false; e.stopPropagation(); } }, true);
+
+  document.getElementById('map').addEventListener('dragstart', e => e.preventDefault()); document.addEventListener('selectstart', e => { if (!e.target.closest || !e.target.closest('#card')) e.preventDefault(); });
+  // zoom limits: allow zooming out past the whole map (blank border round it), keep the map centred when it is smaller than the frame
+  const MWv = typeof MW !== 'undefined' ? MW : 2016, MHv = typeof MH !== 'undefined' ? MH : 2160;
+  const PADv = window.CTXPAD || 0;   // wider street layer drawn round the map
+  const ZMIN = () => Math.min(VW / (MWv + 2 * PADv), VH / (MHv + 2 * PADv)) * 0.85;
+  clamp = function () { const w = (MWv + 2 * PADv) * s, h = (MHv + 2 * PADv) * s, mx = VW * 0.35, my = VH * 0.35;   // may slide a little past the edges
+    let ox = tx - PADv * s, oy = ty - PADv * s;
+    ox = w < VW ? Math.min(VW - w + mx, Math.max(-mx, ox)) : Math.min(mx, Math.max(VW - w - mx, ox)); oy = h < VH ? Math.min(VH - h + my, Math.max(-my, oy)) : Math.min(my, Math.max(VH - h - my, oy));
+    tx = ox + PADv * s; ty = oy + PADv * s; };
+  zoomAt = function (f, cx, cy) { const ns = Math.min(4, Math.max(ZMIN(), s * f)); tx = cx - (cx - tx) * ns / s; ty = cy - (cy - ty) * ns / s; s = ns; apply(); };
+  zoomTo = function (bb, pad) { const [x0, y0, x1, y1] = bb; pad = pad == null ? 34 : pad; const L = pad ? 52 : 0;   // keep clear of the zoom buttons on the left
+    s = Math.min(4, Math.max(ZMIN(), Math.min((VW - L - pad * 2) / (x1 - x0 || 1), (VH - pad * 2) / (y1 - y0 || 1)))); tx = L / 2 + VW / 2 - (x0 + x1) / 2 * s; ty = VH / 2 - (y0 + y1) / 2 * s; apply(); };
+  document.getElementById('zre').onclick = () => zoomTo([-PADv, -PADv, MWv + PADv, MHv + PADv], 0);
+  document.getElementById('zre').title = 'Whole map';
+  // start on the day's own stops
+  // stations where we get off the train, placed from the plan stops' own positions (linear fit, lon and Mercator lat)
+  const mercY = la => Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360));
+  const fit1 = (xs, ys) => { const n = xs.length, mx = xs.reduce((a, b) => a + b) / n, my = ys.reduce((a, b) => a + b) / n;
+    let sxy = 0, sxx = 0; xs.forEach((x, i) => { sxy += (x - mx) * (ys[i] - my); sxx += (x - mx) ** 2; }); const b = sxy / sxx; return v => my + b * (v - mx); };
+  const GP = (D.plan || []).filter(p => p.la && p.lo);
+  const toX = GP.length > 2 ? fit1(GP.map(p => +p.lo), GP.map(p => p.x)) : null, toY = GP.length > 2 ? fit1(GP.map(p => mercY(+p.la)), GP.map(p => p.y)) : null;
+  const STN = [];
+  if (toX) (window.STATIONS || []).forEach(([nm, la, lo]) => { const x = toX(lo), y = toY(mercY(la));
+    const g = el('g', {class: 'pt'}); g.appendChild(el('rect', {x: -16, y: -16, width: 32, height: 32, rx: 8, fill: '#23303F', stroke: '#fff', 'stroke-width': 3}));
+    g.appendChild(el('rect', {x: -8, y: -10, width: 16, height: 15, rx: 4, fill: '#fff'})); g.appendChild(el('rect', {x: -5.5, y: -7.5, width: 11, height: 5, rx: 1.5, fill: '#23303F'}));
+    g.appendChild(el('circle', {cx: -4, cy: 2, r: 1.6, fill: '#23303F'})); g.appendChild(el('circle', {cx: 4, cy: 2, r: 1.6, fill: '#23303F'}));
+    g.appendChild(el('path', {d: 'M-6 8 L-9 12 M6 8 L9 12', stroke: '#fff', 'stroke-width': 2, 'stroke-linecap': 'round'}));
+    const t = el('text', {x: 22, y: 6, 'font-family': 'Montserrat', 'font-weight': 700, 'font-size': 15, fill: '#23303F', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke'}); t.textContent = nm; g.appendChild(t);
+    g.dataset.x = x; g.dataset.y = y; gPins.appendChild(g); pins.push(g); STN.push([x, y]);
+    g.addEventListener('mouseenter', () => { if (locked) return; cur = null; info.innerHTML = `<div class="tx"><p class="kk" style="color:#23303F">Station</p><p class="n nn">${esc(nm)}</p><p class="ds">Where we get off the train for this walk.</p><div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener">Google Maps</a></div></div>`; }); });
+  // the hotel pin gets its name beside it
+  if (D.hotel && CFG.hotel) pins.forEach(g => { const tt = g.querySelector('text'); if (tt && tt.textContent === 'H') { const t = el('text', {x: 22, y: 6, 'font-family': 'Montserrat', 'font-weight': 700, 'font-size': 15, fill: '#7A6248', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke'}); t.textContent = CFG.hotel; g.appendChild(t); } });
+  apply();
+  // first view: the day's stops, its walk line and the station, with room round them for context
+  const startView = () => { const v = CFG.view;
+    const q = (D.plan || []).filter(p => !p.opt && (!v || (p.x >= v[0] && p.x <= v[2] && p.y >= v[1] && p.y <= v[3]))).map(p => [p.x, p.y]);
+    STN.forEach(p => { q.push(p); q.push([p[0] + 200, p[1]]); });
+    const walk = D.walk && D.walk.pts; (walk || []).forEach(p => { if (Array.isArray(p) && typeof p[0] === 'number') q.push(p); else if (Array.isArray(p)) p.forEach(r => Array.isArray(r) && typeof r[0] === 'number' && q.push(r)); });
+    if (q.length < 2) { v ? zoomTo(v) : home(); return; }
+    const x0 = Math.min(...q.map(p => p[0])), x1 = Math.max(...q.map(p => p[0])), y0 = Math.min(...q.map(p => p[1])), y1 = Math.max(...q.map(p => p[1]));
+    const w = Math.max(x1 - x0, 900), h = Math.max(y1 - y0, 900), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    zoomTo([cx - w * 0.62, cy - h * 0.62, cx + w * 0.62, cy + h * 0.62], 10); };
+  if (VW > 60 && VH > 60) { startView(); window.VIEWED = true; }
+  window.EX = {refresh: () => refresh(), cats: () => document.getElementById('cats'), tg: () => document.getElementById('tg')};
+}
+</script></body></html>

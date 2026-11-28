@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kobe explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Serif+Display:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#1b2430;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#F7F5F1;transform-origin:0 0;font-family:Montserrat,sans-serif;color:#23303F}
+#map{position:absolute;left:0;top:0;width:1008px;height:1080px;overflow:hidden;background:#F3F0EA;cursor:grab}
+#map.drag{cursor:grabbing}
+#inner{position:absolute;left:0;top:0;width:2016px;height:2160px;transform-origin:0 0}
+#inner img,#inner svg{position:absolute;left:0;top:0;width:2016px;height:2160px}
+.zb{position:absolute;right:22px;top:22px;display:flex;flex-direction:column;gap:8px;z-index:3}
+.zb button{width:46px;height:46px;border-radius:10px;border:1px solid #D8D1C6;background:#fff;font:500 24px Montserrat;color:#23303F;cursor:pointer;box-shadow:0 2px 8px rgba(35,48,63,.12)}
+.zb button.sm{font-size:13px;font-weight:600}
+.credit{position:absolute;right:12px;bottom:10px;font:400 12px Montserrat;color:#9A948B;z-index:3}
+.tag{position:absolute;left:22px;bottom:20px;font:600 12.5px Montserrat;letter-spacing:2px;text-transform:uppercase;color:#7A6248;background:rgba(247,245,241,.92);padding:7px 12px;border-radius:6px;z-index:3}
+#R{position:absolute;left:1088px;top:56px;width:736px;height:990px;display:flex;flex-direction:column}
+.hdr{display:flex;justify-content:space-between;border-bottom:1.5px solid #23303F;padding-bottom:14px}
+.hdr .c{font:500 14px Montserrat;letter-spacing:3px;text-transform:uppercase;color:#8A8178}.hdr .v{font:500 24px Montserrat;margin-top:6px}.hdr .r{text-align:right}
+h1{font:300 76px/1.05 'Noto Serif Display',serif;margin-top:22px}
+.lead{font:400 18px/1.5 Montserrat;color:#4A4F57;margin-top:6px}
+.lab{font:600 12.5px Montserrat;letter-spacing:2.5px;text-transform:uppercase;color:#8A8178;margin-top:18px}
+.row{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.ch{display:inline-flex;align-items:center;gap:7px;font:600 14.5px Montserrat;color:#23303F;border:1.5px solid #CFC7BB;border-radius:20px;padding:6px 13px;background:#fff;cursor:pointer;user-select:none}
+.ch i{width:10px;height:10px;border-radius:5px}
+.ch b{font-weight:500;opacity:.6}
+.ch.off{background:transparent;color:#9A948B;border-color:#E0D9CE}.ch.off i{opacity:.35}
+.lens .ch.on{background:#23303F;color:#F7F5F1;border-color:#23303F}
+.grp{display:flex;align-items:flex-start;gap:12px;margin-top:8px}
+.grp>p{font:600 14px Montserrat;width:58px;padding-top:8px;flex:none}
+.tg{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:10px;font:500 15px Montserrat;color:#4A4F57}
+.tg label{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.sw{width:36px;height:20px;border-radius:10px;background:#D8D1C6;position:relative;flex:none;transition:background .2s}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:7px;background:#fff;transition:left .2s}
+.sw.on{background:#23303F}.sw.on::after{left:19px}
+.st .ch{font-weight:500}
+.st .ch.hl{border-color:#7A6248;background:#F1ECE4}
+#info{margin-top:auto;border-top:1.5px solid #23303F;padding-top:20px;height:268px;display:flex;gap:18px}
+#info .tx{flex:1;min-width:0}
+#info .k{font:600 12.5px Montserrat;letter-spacing:2.5px;text-transform:uppercase}
+#info .n{font:400 38px/1.12 'Noto Serif Display',serif;margin-top:6px}
+#info .j{font:400 18px Montserrat;color:#8A8178;margin-top:2px}
+#info .ln{font:400 16px/1.5 Montserrat;color:#4A4F57;margin-top:8px}
+#info .ln b{font-weight:600;color:#23303F}
+#info img{width:736px;height:300px;object-fit:cover;border-radius:10px;flex:none}
+#info .hint{font:400 17px/1.6 Montserrat;color:#8A8178}
+.stat{display:flex;gap:6px;margin-top:10px}.stat span{font:600 12px Montserrat;letter-spacing:1px;text-transform:uppercase;border-radius:12px;padding:4px 10px;background:#F1ECE4;color:#7A6248}
+.stat span.open{background:#E3EEE6;color:#2F6B45}.stat span.shut{background:#F6E1DC;color:#9B3A2A}
+svg .pt{cursor:pointer}
+.ph{display:flex;gap:10px;flex:none}.ph div{width:363px;height:300px;border-radius:10px;background:#EDE8E0 center/cover no-repeat;position:relative;overflow:hidden}
+.ph div span{position:absolute;left:8px;bottom:8px;font:600 11px Montserrat;letter-spacing:1.5px;text-transform:uppercase;color:#fff;background:rgba(35,48,63,.65);padding:3px 7px;border-radius:5px}
+.ph div.none{display:flex;align-items:center;justify-content:center;text-align:center;font:500 13.5px/1.4 Montserrat;color:#8A8178;padding:16px}
+.lk{display:flex;gap:10px;margin-top:14px}.lk a{font:600 14px Montserrat;color:#23303F;text-decoration:none;border:1.5px solid #CFC7BB;border-radius:18px;padding:6px 14px;background:#fff}
+#info{height:auto;margin-top:26px;flex-direction:column;flex:1}
+.ctl{display:flex;align-items:center;gap:14px;margin-top:16px;font:500 15px Montserrat;color:#4A4F57}
+.ctl select{font:600 15px Montserrat;color:#23303F;border:1.5px solid #CFC7BB;border-radius:18px;padding:6px 30px 6px 14px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2323303F'/%3E%3C/svg%3E") no-repeat right 12px center;-webkit-appearance:none;appearance:none;cursor:pointer}
+.key{display:flex;gap:22px;margin-top:12px;font:500 14px Montserrat;color:#6A6F77}.key span{display:flex;align-items:center;gap:7px}
+.key i{width:12px;height:12px;border-radius:6px;background:#23303F;border:2px solid #fff;box-shadow:0 0 0 1.5px #23303F}.key i.o{background:#fff}
+.why{margin-top:10px;font:400 15px/1.55 Montserrat;color:#4A4F57}.why a{color:#23303F;font-weight:600;text-decoration:none;border-bottom:1px solid #CFC7BB}
+.tier{font:600 12px Montserrat;letter-spacing:1px;text-transform:uppercase;border-radius:12px;padding:4px 10px;background:#23303F;color:#F7F5F1}.tier.o{background:#F1ECE4;color:#7A6248}
+.ph div.none{flex-direction:column}.ph div.none a{color:#23303F;font-weight:600}
+#info .tx{margin-top:4px}
+.ph div{height:196px}#info .n{font-size:32px}#info{min-height:0;overflow-y:auto;margin-top:18px!important;padding-top:16px!important}#info .ln{margin-top:4px;font-size:15px}.stat{margin-top:6px}.lk{margin-top:10px}.why{margin-top:6px;font-size:14px}.ds{font:400 15.5px/1.5 Montserrat;color:#23303F;margin-top:8px}
+.kk{font:600 22px/1.2 Montserrat;letter-spacing:.2px}
+#info .nn{font-size:44px;line-height:1.1;margin-top:2px}
+.ph.below{margin-top:18px}
+.lk .addb{font:600 13px Montserrat;color:#7A6248;border:1.5px dashed #CFC7BB;border-radius:16px;padding:6px 12px;background:transparent;cursor:pointer}
+.lk .addb:hover{border-color:#7A6248;color:#23303F}
+.ph div.add{border:2px dashed #CFC7BB;background:#FBFAF7;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:500 14px/1.5 Montserrat;color:#8A8178;padding:18px}
+.ph div.add b{font:600 15px Montserrat;color:#23303F;margin-bottom:4px}
+.ph div .x{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:14px;border:none;background:rgba(35,48,63,.7);color:#fff;font:500 18px/28px Montserrat;cursor:pointer;opacity:0;transition:opacity .15s}
+.ph div:hover .x{opacity:1}
+#info.drop{outline:3px dashed #7A6248;outline-offset:8px;border-radius:6px}
+.lk button{font:600 14px Montserrat;color:#23303F;border:1.5px dashed #CFC7BB;border-radius:18px;padding:6px 14px;background:#fff;cursor:pointer}
+.busy{font:500 13px Montserrat;color:#7A6248;margin-left:6px;align-self:center}
+</style><script>window.STATIONS=[["Shin-Kobe", 34.7047051, 135.1956697]];</script><script>window.CTXPAD=800;</script><script>window.EMB=/embed/.test(location.hash+location.search);if(EMB)document.documentElement.classList.add('emb');</script>
+<style>
+html.emb,html.emb body{background:#F3F0EA;touch-action:pan-x pan-y;overscroll-behavior:none}
+.emb #stage{width:100vw;height:100vh;transform:none!important}
+.emb #map{width:100vw;height:100vh}
+.emb #R,.emb .tag{display:none}
+.emb .zb{left:18px;right:auto;top:18px}
+.emb .zb button{width:40px;height:40px;font-size:20px;border-radius:8px;box-shadow:none}
+.emb .zb button.sm{font-size:11px}
+#card{display:none}
+.emb #card{position:absolute;left:72px;top:18px;width:390px;max-height:calc(100% - 36px);overflow:auto;background:#F7F5F1;border:1px solid #DCD6CC;border-radius:12px;box-shadow:0 12px 28px rgba(35,48,63,.16);z-index:6;font-family:Montserrat,sans-serif}
+html.emb.lock #card{display:block}
+#card .x0{position:sticky;float:right;top:10px;margin:10px 10px -42px 0;width:32px;height:32px;border-radius:16px;border:none;background:#F7F5F1;font:500 16px Montserrat;color:#23303F;cursor:pointer;z-index:2;box-shadow:0 1px 4px rgba(35,48,63,.2)}
+#card #info{margin:0!important;border:none!important;padding:18px 22px 22px!important;height:auto!important;display:block;overflow:visible!important}
+#card #info>img{display:block;width:calc(100% + 44px);height:190px;margin:-18px -22px 14px;border-radius:0}
+#card .kk{font-size:15px!important}
+#card #info .nn{font-size:30px!important}
+#card #info .ds{font-size:14px}
+#card #info .ln{font-size:13.5px}
+#card .why{font-size:12.5px}
+#card .ph{display:flex;gap:8px}#card .ph div{flex:1;width:auto;height:140px}
+#card .lk{flex-wrap:wrap;gap:8px}
+@media (max-width:600px){.emb #card{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:62%}.emb #card #info>img{height:150px}.emb #card #info .nn{font-size:26px!important}}
+.emb #map{touch-action:none}
+#map,#map *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#map img,#map svg{-webkit-user-drag:none;user-drag:none;pointer-events:auto}
+#card,#card *{-webkit-user-select:text;user-select:text}#card .lk a,#card .lk button{font-size:12.5px;padding:5px 12px}
+</style></head><body>
+<div id="stage">
+ <div id="map"><div id="inner"><img src="ctx.svg" alt="" style="left:-800px;top:-800px;width:3616px;height:3760px"><img src="base2.svg" alt="Street map of Kobe"><svg id="ov" viewBox="0 0 2016 2160" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div class="zb"><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">−</button><button id="zre" class="sm" title="Back to the whole area">ALL</button></div>
+  <div class="tag">Prototype · area explorer</div><div class="credit">© OpenStreetMap contributors</div></div>
+ <div id="R">
+  <div class="hdr"><div><p class="c">City</p><p class="v">Kobe</p></div><div><p class="c">Area</p><p class="v">Kobe</p></div><div class="r"><p class="c">Day</p><p class="v">9 · Tue 22</p></div></div>
+  <h1>Kobe</h1>
+  <p class="lab">Show</p><div class="row" id="cats"></div>
+  <div class="ctl"><select id="day"></select><span id="dnote"></span></div>
+  <div class="tg" id="tg"></div>
+  <div class="key"><span><i></i>Recommended: an award, or 2+ independent sources</span><span><i class="o"></i>Worth a look: one good source</span></div>
+  <div id="info"></div>
+ </div>
+</div>
+<script>let VW = EMB ? innerWidth : 1008, VH = EMB ? innerHeight : 1080;</script>
+<script>
+const D = {"W": 2016, "H": 2160, "mpp": 1.295645960044216, "streets": [], "plan": [{"sid": "mouriya", "k": "Kobe beef teppanyaki (classic)", "d": "The famous name, since 1885: classic teppanyaki, English menus, 3 minutes from JR Sannomiya. About ¥5,000–8,000 and up at lunch.", "tr": "", "src": [["Our trip guides (Itinerary, Food, Transfers)", "https://claude.ai/artifact/B6JMT4w4LR18zCZW47kTDv"], ["Japan Uncharted (Mouriya review)", "https://japanuncharted.com/hyogo/wagyu/mouriya-kobe-beef-review"], ["Mapple (Mouriya main shop, Misono)", "https://www.mapple.net/region/a0504010000_g03060500/spot/"]], "x": 845, "y": 1628, "lab": "A", "opt": true, "day": 9, "name": "Mouriya", "time": "", "best": "Seated by 12:30–13:00", "hours": "11:00–22:00", "allow": "1 hr", "img": "", "la": 34.693119, "lo": 135.191193}, {"sid": "sakura", "k": "Kobe beef teppanyaki", "d": "A5 teppanyaki and teppan shabu-shabu, just west of Ikuta Shrine. Lunch 11:30–15:00, about ¥5,000–8,000. Closed Mondays, so Tuesday is fine.", "tr": "", "src": [["Our trip guides (Itinerary, Food, Transfers)", "https://claude.ai/artifact/B6JMT4w4LR18zCZW47kTDv"], ["Hitosara (Kobe Beef Steak Sakura)", "https://hitosara.com/0006120675/"]], "x": 754, "y": 1514, "lab": "B", "opt": true, "day": 9, "name": "Steak Sakura", "time": "", "best": "Seated by 12:30–13:00", "hours": "Lunch 11:30–15:00, closed Mondays", "allow": "1 hr", "img": "", "la": 34.694454, "lo": 135.189911}, {"sid": "misono", "k": "Teppanyaki steak (the original)", "d": "Where teppanyaki steak began, in 1945: the splurge, from about ¥10,000. Lunch 11:30–14:30.", "tr": "", "src": [["Our trip guides (Itinerary, Food, Transfers)", "https://claude.ai/artifact/B6JMT4w4LR18zCZW47kTDv"], ["Gurunavi (Misono Kobe main store)", "https://gurunavi.com/en/c845900/mp/rst"], ["Mapple (Mouriya main shop, Misono)", "https://www.mapple.net/region/a0504010000_g03060500/spot/"]], "x": 850, "y": 1598, "lab": "C", "opt": true, "day": 9, "name": "Misono", "time": "", "best": "Seated by 12:30–13:00", "hours": "Lunch 11:30–14:30", "allow": "1 hr", "img": "", "la": 34.693466, "lo": 135.191269}, {"sid": "takenaka", "k": "Museum of carpentry tools", "d": "Japan's only museum of carpentry tools, 3 minutes' walk from Shin-Kobe station: planes, saws and chisels, full-size joinery and a tea-house frame. Open 9:30–16:30, closed Mondays. Allow two hours.", "tr": "", "src": [["Our trip guides (Itinerary, Food, Transfers)", "https://claude.ai/artifact/B6JMT4w4LR18zCZW47kTDv"], ["Art Tourism (Takenaka Carpentry Tools Museum)", "https://www.art-tourism.jp/en/article/takenakacarpentrytoolsmuseum-1"]], "x": 1286, "y": 449, "lab": "1", "opt": false, "day": 9, "name": "Carpentry Tools Museum", "time": "9:30", "best": "Opening, 9:30", "hours": "9:30–16:30, closed Mondays", "allow": "2 hr", "img": "c_takenaka.jpg", "la": 34.706843, "lo": 135.197436}, {"sid": "ikuta", "k": "Shrine", "d": "Kobe's old city shrine, right in Sannomiya among the steak houses.", "tr": "", "src": [["Our trip guides (Itinerary, Food, Transfers)", "https://claude.ai/artifact/B6JMT4w4LR18zCZW47kTDv"], ["Hitosara (Kobe Beef Steak Sakura)", "https://hitosara.com/0006120675/"]], "x": 795, "y": 1486, "lab": "2", "opt": false, "day": 9, "name": "Ikuta Shrine", "time": "12:15", "best": "On the way to lunch", "hours": "Always open", "allow": "10 min", "img": "", "la": 34.69477, "lo": 135.19049}, {"sid": "steakland", "k": "Kobe beef teppanyaki (casual)", "d": "Casual certified teppanyaki: lunch from about ¥3,880 for 150 g. The best value, and easy for a group.", "tr": "", "src": [["Our trip guides (Itinerary, Food, Transfers)", "https://claude.ai/artifact/B6JMT4w4LR18zCZW47kTDv"], ["Japan Uncharted (Steakland Kobe review)", "https://japanuncharted.com/hyogo/wagyu/steakland-kobe-review"]], "x": 895, "y": 1646, "lab": "3", "opt": false, "day": 9, "name": "Steakland Kobe-kan", "time": "12:30", "best": "Seated by 12:30–13:00", "hours": "Lunch", "allow": "1 hr", "img": "", "la": 34.69291, "lo": 135.1919}], "walk": {"title": "Kobe", "text": ["<b>Morning, Kobe.</b> The shinkansen hop to Shin-Kobe, then 3 minutes' walk to the Takenaka Carpentry Tools Museum for opening at 9:30: Japan's only museum of carpentry tools. Allow two hours.", "<b>Lunch, Kobe beef in Sannomiya.</b> Walk down the hill, about 20 minutes, or take the subway one stop. Sannomiya has more certified Kobe beef restaurants than anywhere: look for the bronze cow statue and certificate number. Be seated by 12:30–13:00. Then JR from Sannomiya to Umeda."], "day": 9, "pts": [[1159.1, 633.0], [1154.1, 635.3], [1150.0, 639.9], [1149.4, 646.9], [1149.9, 654.8], [1149.8, 662.8], [1149.1, 670.8], [1148.0, 678.6], [1148.0, 684.8], [1151.6, 686.3], [1158.2, 683.8], [1165.5, 680.4], [1172.7, 677.0], [1180.0, 673.8], [1187.5, 671.0], [1195.0, 668.2], [1202.3, 665.0], [1209.6, 661.7], [1216.8, 658.2], [1223.9, 654.7], [1231.2, 651.7], [1238.9, 649.4], [1246.4, 647.5], [1253.7, 646.6], [1260.9, 645.5], [1268.4, 643.3], [1275.9, 640.7], [1283.5, 638.2], [1291.1, 635.5], [1298.6, 632.9], [1306.2, 630.5], [1313.8, 628.0], [1321.4, 625.4], [1329.0, 622.9], [1336.6, 620.3], [1344.1, 617.8], [1351.2, 615.0], [1355.3, 610.6], [1355.0, 603.9], [1352.9, 596.3], [1350.6, 588.6], [1348.5, 580.9], [1346.4, 573.2], [1344.4, 565.4], [1342.4, 557.7], [1340.2, 550.0], [1338.0, 542.3], [1335.7, 534.6], [1333.5, 527.0], [1331.3, 519.3], [1329.1, 511.6], [1326.8, 503.9], [1324.6, 496.2], [1322.3, 488.6], [1320.1, 480.9], [1317.8, 473.2], [1315.3, 465.6], [1312.4, 458.2], [1309.3, 450.8], [1306.1, 443.5], [1302.8, 436.2], [1299.8, 428.8], [1296.9, 421.3], [1294.3, 413.8], [1293.1, 406.8], [1295.9, 401.0], [1301.9, 396.3], [1308.4, 391.7], [1315.0, 387.1], [1321.5, 382.5], [1327.5, 379.7], [1332.2, 381.8], [1335.6, 388.2], [1338.7, 395.6], [1341.6, 403.0], [1344.4, 410.5], [1347.4, 417.9], [1350.6, 425.3], [1353.6, 432.6], [1356.2, 440.2], [1358.8, 447.7], [1361.8, 455.1], [1364.9, 462.5], [1368.0, 469.9], [1371.1, 477.3], [1374.2, 484.6], [1377.3, 492.0], [1380.4, 499.4], [1383.5, 506.8], [1386.6, 514.2], [1389.6, 521.6], [1392.7, 528.9], [1395.7, 536.3], [1398.8, 543.7], [1401.7, 551.2], [1404.6, 558.6], [1407.4, 566.1], [1410.3, 573.6], [1413.1, 581.1], [1416.0, 588.5], [1419.7, 595.5], [1424.3, 601.7], [1428.5, 608.3], [1430.8, 614.9], [1428.5, 619.9], [1422.0, 623.3], [1415.1, 626.5], [1411.2, 631.1], [1411.8, 637.7], [1414.1, 645.1], [1413.9, 651.3], [1409.1, 655.5], [1401.8, 658.6], [1394.4, 661.6], [1387.2, 664.7], [1382.1, 668.8], [1381.8, 674.8], [1384.3, 682.1], [1387.1, 689.6], [1390.0, 697.1], [1392.0, 704.2], [1390.5, 709.8], [1384.6, 713.5], [1377.2, 716.6], [1369.9, 719.7], [1362.5, 722.8], [1355.2, 725.9], [1350.3, 729.8], [1350.3, 735.6], [1353.5, 742.5], [1357.2, 749.6], [1360.9, 756.7], [1364.6, 763.8], [1368.3, 770.9], [1372.0, 778.0], [1375.7, 785.1], [1379.4, 792.2], [1383.1, 799.3], [1386.6, 806.3], [1387.7, 812.4], [1383.7, 816.5], [1377.0, 818.4], [1370.7, 817.5], [1364.2, 817.0], [1357.1, 819.4], [1349.8, 822.7], [1342.5, 825.9], [1335.2, 829.1], [1327.8, 832.2], [1320.7, 835.5], [1315.4, 839.7], [1311.3, 844.3], [1305.3, 848.0], [1298.0, 851.3], [1290.7, 854.4], [1283.3, 857.5], [1275.9, 860.6], [1268.6, 863.8], [1261.2, 866.9], [1253.8, 870.0], [1246.5, 873.1], [1239.1, 876.2], [1231.7, 879.3], [1224.4, 882.3], [1217.6, 883.6], [1212.0, 880.7], [1207.5, 874.5], [1203.4, 867.7], [1199.9, 860.5], [1196.8, 853.2], [1193.7, 845.8], [1190.7, 838.4], [1187.6, 831.0], [1184.5, 823.6], [1180.9, 816.8], [1175.5, 812.3], [1168.1, 810.0], [1160.3, 808.2], [1152.6, 806.2], [1144.9, 804.0], [1137.7, 802.7], [1132.5, 805.2], [1129.3, 811.6], [1126.8, 819.2], [1124.5, 826.8], [1122.2, 834.5], [1119.8, 842.1], [1117.5, 849.8], [1115.2, 857.4], [1112.8, 865.1], [1110.5, 872.7], [1108.1, 880.3], [1105.7, 888.0], [1103.3, 895.6], [1100.9, 903.2], [1098.4, 910.8], [1095.0, 916.4], [1089.3, 917.6], [1082.6, 916.9], [1077.6, 919.8], [1074.5, 926.4], [1072.1, 934.1], [1069.7, 941.7], [1067.3, 949.4], [1064.9, 957.0], [1062.5, 964.6], [1060.1, 972.2], [1057.7, 979.9], [1055.3, 987.5], [1052.8, 995.1], [1050.4, 1002.7], [1048.1, 1010.4], [1045.8, 1018.0], [1043.4, 1025.7], [1041.1, 1033.3], [1038.8, 1041.0], [1036.4, 1048.7], [1034.3, 1056.3], [1032.9, 1064.2], [1032.2, 1072.1], [1031.7, 1080.1], [1031.2, 1088.1], [1030.8, 1096.1], [1030.3, 1104.1], [1029.9, 1112.1], [1029.5, 1120.0], [1029.2, 1128.0], [1029.0, 1136.0], [1028.9, 1144.0], [1028.7, 1152.0], [1028.2, 1159.8], [1027.7, 1167.7], [1025.8, 1175.1], [1021.5, 1181.4], [1015.6, 1186.7], [1009.4, 1191.7], [1003.1, 1196.7], [996.9, 1201.7], [990.8, 1206.9], [984.8, 1212.2], [978.8, 1217.5], [972.7, 1222.7], [966.6, 1227.8], [960.4, 1232.9], [954.2, 1238.0], [948.1, 1243.1], [941.9, 1248.2], [935.8, 1253.4], [929.7, 1258.6], [923.7, 1263.8], [917.6, 1269.0], [911.5, 1274.2], [905.8, 1279.4], [903.2, 1285.2], [905.0, 1291.9], [908.3, 1299.1], [910.0, 1306.0], [907.5, 1311.8], [901.3, 1316.2], [894.4, 1320.2], [887.8, 1324.6], [881.3, 1329.2], [874.8, 1333.9], [868.3, 1338.6], [861.8, 1343.3], [855.4, 1348.0], [848.9, 1352.7], [842.4, 1357.3], [835.8, 1361.7], [830.4, 1366.9], [827.7, 1373.8], [826.5, 1381.7], [825.8, 1389.5], [826.6, 1397.3], [829.1, 1404.7], [832.2, 1412.1], [835.9, 1419.2], [838.7, 1425.8], [837.0, 1431.1], [831.0, 1435.1], [823.9, 1438.9], [817.5, 1442.8], [814.6, 1447.8], [816.0, 1454.4], [818.5, 1461.9], [820.2, 1469.7], [821.8, 1477.5], [822.3, 1484.6], [819.0, 1489.5], [812.2, 1492.0], [805.0, 1491.8], [799.2, 1487.7], [794.9, 1481.3], [790.8, 1474.6], [785.3, 1469.7], [778.7, 1466.8], [773.6, 1462.3], [769.9, 1455.8], [764.9, 1450.6], [757.8, 1448.7], [750.1, 1449.6], [743.0, 1452.5], [739.0, 1457.0], [740.1, 1463.1], [744.0, 1469.9], [748.1, 1476.8], [752.2, 1483.7], [756.3, 1490.5], [760.5, 1497.4], [764.6, 1504.2], [768.8, 1511.1], [772.9, 1517.9], [777.1, 1524.7], [781.2, 1531.6], [785.4, 1538.4], [789.5, 1545.3], [793.7, 1552.1], [797.8, 1558.9], [802.6, 1564.4], [809.0, 1566.5], [816.7, 1566.0], [824.6, 1565.1], [831.0, 1566.2], [834.7, 1571.3], [836.7, 1578.8], [838.5, 1586.6], [840.3, 1594.4], [842.2, 1602.2], [844.5, 1609.9], [847.2, 1616.9], [850.9, 1622.2], [854.5, 1627.4], [858.0, 1632.6], [863.7, 1634.0], [871.0, 1632.2], [878.6, 1629.8], [886.0, 1628.0], [891.7, 1629.5], [895.2, 1635.3], [897.9, 1642.8], [900.6, 1650.3], [903.6, 1656.6], [907.8, 1657.7], [913.2, 1653.4], [918.8, 1647.8], [924.4, 1642.1], [930.0, 1636.4], [935.6, 1630.6], [941.2, 1624.9], [946.8, 1619.2], [952.6, 1613.7], [958.4, 1608.2], [964.3, 1602.8], [969.8, 1597.1], [974.5, 1590.7], [978.9, 1584.0], [983.2, 1577.3], [987.6, 1570.5], [992.0, 1563.9], [996.4, 1557.2], [1000.2, 1550.3], [1001.5, 1543.1], [999.7, 1535.8], [998.4, 1529.2], [1001.4, 1523.9], [1007.6, 1519.4], [1014.6, 1515.8], [1022.1, 1512.9], [1029.5, 1510.2], [1036.8, 1507.1], [1043.4, 1503.5], [1049.3, 1500.8], [1055.5, 1501.6], [1061.4, 1503.6], [1066.9, 1501.5], [1072.2, 1496.0], [1077.5, 1490.0], [1082.9, 1484.0], [1088.5, 1478.5], [1095.1, 1474.8], [1102.5, 1474.2], [1110.0, 1475.7], [1115.7, 1477.3]], "m": 3800}, "hotel": null, "hotel_ll": [34.6742, 135.50305], "core": "M693,1455L672,1491L671,1532L688,1567L723,1593L765,1598L760,1629L766,1659L780,1683L804,1702L888,1731L918,1728L948,1712L965,1694L977,1669L980,1645L976,1620L961,1593L930,1568L911,1539L874,1517L880,1493L879,1471L861,1433L829,1408L794,1401L756,1411L693,1455Z", "fringe": "M660,1397L637,1420L616,1455L607,1483L604,1512L607,1545L616,1573L637,1608L660,1631L697,1653L707,1687L728,1722L751,1745L786,1766L853,1790L897,1796L951,1785L989,1763L1019,1731L1038,1691L1045,1648L1042,1615L1019,1561L945,1482L934,1430L912,1392L867,1355L840,1343L808,1337L750,1343L723,1355L660,1397Z"}, E = {"picks": [{"x": 1286, "y": 449, "g": "sight", "k": "Museum of carpentry tools", "n": "Takenaka Carpentry Tools Museum", "t": "rec", "src": [["Our trip guides (Itinerary, Food, Transfers)", "https://claude.ai/artifact/B6JMT4w4LR18zCZW47kTDv"], ["Art Tourism (Takenaka Carpentry Tools Museum)", "https://www.art-tourism.jp/en/article/takenakacarpentrytoolsmuseum-1"]], "h": "", "w": "", "d": "Japan's only museum of carpentry tools, 3 minutes' walk from Shin-Kobe station: planes, saws and chisels, full-size joinery and a tea-house frame. Open 9:30–16:30, closed Mondays. Allow two hours.", "tr": "", "why": "Chosen because 2 independent guides recommend it.", "ap": false, "ph": [["plan", "c_takenaka.jpg"]], "wk": null, "on": null, "off": 0, "offdir": "", "la": 34.706843, "lo": 135.197436, "plan": "takenaka"}, {"x": 795, "y": 1486, "g": "sight", "k": "Shrine", "n": "Ikuta Shrine", "t": "rec", "src": [["Our trip guides (Itinerary, Food, Transfers)", "https://claude.ai/artifact/B6JMT4w4LR18zCZW47kTDv"], ["Hitosara (Kobe Beef Steak Sakura)", "https://hitosara.com/0006120675/"]], "h": "", "w": "", "d": "Kobe's old city shrine, right in Sannomiya among the steak houses.", "tr": "", "why": "Chosen because 2 independent guides recommend it.", "ap": false, "ph": [], "wk": null, "on": null, "off": 0, "offdir": "", "la": 34.69477, "lo": 135.19049, "plan": "ikuta"}, {"x": 895, "y": 1646, "g": "food", "k": "Kobe beef teppanyaki (casual)", "n": "Steakland Kobe-kan", "t": "rec", "src": [["Our trip guides (Itinerary, Food, Transfers)", "https://claude.ai/artifact/B6JMT4w4LR18zCZW47kTDv"], ["Japan Uncharted (Steakland Kobe review)", "https://japanuncharted.com/hyogo/wagyu/steakland-kobe-review"]], "h": "", "w": "", "d": "Casual certified teppanyaki: lunch from about ¥3,880 for 150 g. The best value, and easy for a group.", "tr": "", "why": "Chosen because 2 independent guides recommend it.", "ap": false, "ph": [], "wk": null, "on": null, "off": 0, "offdir": "", "la": 34.69291, "lo": 135.1919, "plan": "steakland"}, {"x": 845, "y": 1628, "g": "food", "k": "Kobe beef teppanyaki (classic)", "n": "Mouriya (main shop)", "t": "rec", "src": [["Our trip guides (Itinerary, Food, Transfers)", "https://claude.ai/artifact/B6JMT4w4LR18zCZW47kTDv"], ["Japan Uncharted (Mouriya review)", "https://japanuncharted.com/hyogo/wagyu/mouriya-kobe-beef-review"], ["Mapple (Mouriya main shop, Misono)", "https://www.mapple.net/region/a0504010000_g03060500/spot/"]], "h": "", "w": "", "d": "The famous name, since 1885: classic teppanyaki, English menus, 3 minutes from JR Sannomiya. About ¥5,000–8,000 and up at lunch.", "tr": "", "why": "Chosen because 3 independent guides recommend it.", "ap": false, "ph": [], "wk": null, "on": null, "off": 0, "offdir": "", "la": 34.693119, "lo": 135.191193, "plan": "mouriya"}, {"x": 754, "y": 1514, "g": "food", "k": "Kobe beef teppanyaki", "n": "Kobe Beef Steak Sakura", "t": "rec", "src": [["Our trip guides (Itinerary, Food, Transfers)", "https://claude.ai/artifact/B6JMT4w4LR18zCZW47kTDv"], ["Hitosara (Kobe Beef Steak Sakura)", "https://hitosara.com/0006120675/"]], "h": "", "w": "", "d": "A5 teppanyaki and teppan shabu-shabu, just west of Ikuta Shrine. Lunch 11:30–15:00, about ¥5,000–8,000. Closed Mondays, so Tuesday is fine.", "tr": "", "why": "Chosen because 2 independent guides recommend it.", "ap": false, "ph": [], "wk": null, "on": null, "off": 0, "offdir": "", "la": 34.694454, "lo": 135.189911, "plan": "sakura"}, {"x": 850, "y": 1598, "g": "food", "k": "Teppanyaki steak (the original)", "n": "Misono (Kobe main branch)", "t": "rec", "src": [["Our trip guides (Itinerary, Food, Transfers)", "https://claude.ai/artifact/B6JMT4w4LR18zCZW47kTDv"], ["Gurunavi (Misono Kobe main store)", "https://gurunavi.com/en/c845900/mp/rst"], ["Mapple (Mouriya main shop, Misono)", "https://www.mapple.net/region/a0504010000_g03060500/spot/"]], "h": "", "w": "", "d": "Where teppanyaki steak began, in 1945: the splurge, from about ¥10,000. Lunch 11:30–14:30.", "tr": "", "why": "Chosen because 3 independent guides recommend it.", "ap": false, "ph": [], "wk": null, "on": null, "off": 0, "offdir": "", "la": 34.693466, "lo": 135.191269, "plan": "misono"}], "wards": [], "kb": [{"x": 1308, "y": 1737, "k": "f", "h": "", "la": 34.69185, "lo": 135.197754, "wk": null}, {"x": 1338, "y": 1904, "k": "7", "h": "", "la": 34.689914, "lo": 135.198174, "wk": null}, {"x": 1409, "y": 1859, "k": "f", "h": "", "la": 34.690436, "lo": 135.199176, "wk": null}, {"x": 1354, "y": 1642, "k": "f", "h": "", "la": 34.69296, "lo": 135.198399, "wk": null}, {"x": 798, "y": 1392, "k": "f", "h": "", "la": 34.695869, "lo": 135.190526, "wk": null}, {"x": 570, "y": 1691, "k": "7", "h": "", "la": 34.69239, "lo": 135.187297, "wk": null}, {"x": 701, "y": 1806, "k": "7", "h": "", "la": 34.691055, "lo": 135.189159, "wk": null}, {"x": 648, "y": 2003, "k": "f", "h": "", "la": 34.688754, "lo": 135.188403, "wk": null}, {"x": 607, "y": 1868, "k": "f", "h": "", "la": 34.690331, "lo": 135.187823, "wk": null}, {"x": 1083, "y": 1698, "k": "7", "h": "Mo-Su 06:30-23:30", "la": 34.692304, "lo": 135.194558, "wk": null}, {"x": 902, "y": 1750, "k": "f", "h": "24/7", "la": 34.691704, "lo": 135.191996, "wk": null}, {"x": 1352, "y": 1790, "k": "f", "h": "", "la": 34.69124, "lo": 135.198365, "wk": null}, {"x": 1017, "y": 1417, "k": "7", "h": "", "la": 34.695582, "lo": 135.193623, "wk": null}, {"x": 1236, "y": 1411, "k": "7", "h": "", "la": 34.695646, "lo": 135.196735, "wk": null}, {"x": 1510, "y": 1238, "k": "7", "h": "", "la": 34.697663, "lo": 135.200608, "wk": null}, {"x": 884, "y": 1673, "k": "7", "h": "", "la": 34.692597, "lo": 135.191737, "wk": null}, {"x": 822, "y": 1608, "k": "7", "h": "", "la": 34.693354, "lo": 135.190864, "wk": null}, {"x": 1075, "y": 1334, "k": "7", "h": "", "la": 34.696548, "lo": 135.194447, "wk": null}, {"x": 1302, "y": 1228, "k": "7", "h": "", "la": 34.697777, "lo": 135.197657, "wk": null}, {"x": 1106, "y": 916, "k": "7", "h": "", "la": 34.701407, "lo": 135.194882, "wk": null}, {"x": 1050, "y": 1654, "k": "f", "h": "24/7", "la": 34.692814, "lo": 135.194093, "wk": null}, {"x": 567, "y": 1367, "k": "f", "h": "24/7", "la": 34.696162, "lo": 135.187264, "wk": null}, {"x": 1198, "y": 657, "k": "f", "h": "24/7", "la": 34.704429, "lo": 135.19619, "wk": null}, {"x": 1383, "y": 428, "k": "f", "h": "24/7", "la": 34.707089, "lo": 135.198807, "wk": null}, {"x": 1027, "y": 1114, "k": "f", "h": "", "la": 34.699103, "lo": 135.19377, "wk": null}, {"x": 844, "y": 1638, "k": "f", "h": "24/7", "la": 34.693003, "lo": 135.191179, "wk": null}, {"x": 891, "y": 1600, "k": "f", "h": "24/7", "la": 34.693447, "lo": 135.191847, "wk": null}, {"x": 1950, "y": 1540, "k": "f", "h": "", "la": 34.694148, "lo": 135.206837, "wk": null}, {"x": 412, "y": 2120, "k": "7", "h": "24/7", "la": 34.687397, "lo": 135.18506, "wk": null}, {"x": 1904, "y": 669, "k": "7", "h": "24/7", "la": 34.704288, "lo": 135.206178, "wk": null}, {"x": 1769, "y": 791, "k": "7", "h": "24/7", "la": 34.702858, "lo": 135.20428, "wk": null}, {"x": 1150, "y": 1383, "k": "f", "h": "", "la": 34.695973, "lo": 135.195515, "wk": null}, {"x": 807, "y": 1916, "k": "f", "h": "", "la": 34.689774, "lo": 135.190656, "wk": null}, {"x": 1222, "y": 1227, "k": "7", "h": "", "la": 34.697788, "lo": 135.196528, "wk": null}, {"x": 886, "y": 1666, "k": "7", "h": "", "la": 34.692679, "lo": 135.191779, "wk": null}, {"x": 1417, "y": 1983, "k": "f", "h": "", "la": 34.688989, "lo": 135.19929, "wk": null}, {"x": 196, "y": 1859, "k": "7", "h": "24/7", "la": 34.690435, "lo": 135.181999, "wk": null}, {"x": 55, "y": 1984, "k": "7", "h": "24/7", "la": 34.688977, "lo": 135.180014, "wk": null}, {"x": 1751, "y": 1155, "k": "f", "h": "", "la": 34.698632, "lo": 135.204018, "wk": null}, {"x": 493, "y": 2012, "k": "7", "h": "", "la": 34.688651, "lo": 135.186209, "wk": null}, {"x": 701, "y": 1941, "k": "7", "h": "", "la": 34.689482, "lo": 135.189153, "wk": null}, {"x": 452, "y": 1760, "k": "f", "h": "", "la": 34.691581, "lo": 135.185626, "wk": null}, {"x": 659, "y": 1552, "k": "7", "h": "", "la": 34.694009, "lo": 135.188562, "wk": null}, {"x": 527, "y": 1954, "k": "7", "h": "", "la": 34.689327, "lo": 135.186684, "wk": null}, {"x": 1308, "y": 1667, "k": "7", "h": "", "la": 34.692663, "lo": 135.197744, "wk": null}, {"x": 1021, "y": 2026, "k": "f", "h": "24/7", "la": 34.688494, "lo": 135.193691, "wk": null}, {"x": 958, "y": 1707, "k": "7", "h": "PH,Mo-Su 07:00-24:00", "la": 34.692199, "lo": 135.192797, "wk": null}, {"x": 953, "y": 1671, "k": "f", "h": "24/7", "la": 34.692625, "lo": 135.192722, "wk": null}, {"x": 934, "y": 1663, "k": "f", "h": "", "la": 34.692717, "lo": 135.192455, "wk": null}, {"x": 1127, "y": 2080, "k": "f", "h": "24/7", "la": 34.687858, "lo": 135.195183, "wk": null}, {"x": 1012, "y": 1578, "k": "f", "h": "", "la": 34.6937, "lo": 135.193554, "wk": null}, {"x": 1433, "y": 1634, "k": "7", "h": "", "la": 34.693053, "lo": 135.199515, "wk": null}, {"x": 652, "y": 1869, "k": "7", "h": "", "la": 34.690312, "lo": 135.188453, "wk": null}, {"x": 742, "y": 1779, "k": "f", "h": "", "la": 34.691359, "lo": 135.189732, "wk": null}, {"x": 754, "y": 2075, "k": "7", "h": "", "la": 34.68792, "lo": 135.189906, "wk": null}, {"x": 1085, "y": 1859, "k": "7", "h": "", "la": 34.690433, "lo": 135.194585, "wk": null}, {"x": 1947, "y": 1127, "k": "f", "h": "24/7", "la": 34.698958, "lo": 135.206799, "wk": null}, {"x": 1333, "y": 1363, "k": "7", "h": "", "la": 34.696201, "lo": 135.198106, "wk": null}, {"x": 1525, "y": 1266, "k": "7", "h": "", "la": 34.697339, "lo": 135.200819, "wk": null}, {"x": 814, "y": 1823, "k": "f", "h": "", "la": 34.690847, "lo": 135.190748, "wk": null}, {"x": 781, "y": 1303, "k": "7", "h": "", "la": 34.696905, "lo": 135.19028, "wk": null}, {"x": 1048, "y": 1425, "k": "7", "h": "", "la": 34.695483, "lo": 135.194068, "wk": null}, {"x": 1069, "y": 1519, "k": "7", "h": "", "la": 34.694392, "lo": 135.194368, "wk": null}, {"x": 859, "y": 1586, "k": "7", "h": "", "la": 34.693608, "lo": 135.191392, "wk": null}, {"x": 803, "y": 1640, "k": "f", "h": "", "la": 34.692986, "lo": 135.190593, "wk": null}], "ch": [{"n": "Tokyo Megane", "kind": "Discount megastore", "la": 34.693015, "lo": 135.195027, "h": "Mo-Su 10:00-22:00", "d": "Huge discount store: snacks, sweets, cosmetics, gadgets and souvenirs. Tax-free with a passport; often open very late.", "x": 1116, "y": 1637, "wk": null}, {"n": "UNIQLO", "kind": "Clothes shop", "la": 34.692191, "lo": 135.194155, "h": "11:00-21:00", "d": "Japan's big basics brand; handy for HEATTECH thermals in December.", "x": 1054, "y": 1708, "wk": null}, {"n": "Megane Ichiba", "kind": "Discount megastore", "la": 34.691947, "lo": 135.193383, "h": "", "d": "Huge discount store: snacks, sweets, cosmetics, gadgets and souvenirs. Tax-free with a passport; often open very late.", "x": 1000, "y": 1729, "wk": null}, {"n": "UNIQLO", "kind": "Clothes shop", "la": 34.689004, "lo": 135.189359, "h": "", "d": "Japan's big basics brand; handy for HEATTECH thermals in December.", "x": 715, "y": 1982, "wk": null}, {"n": "Muji Kobe BAL", "kind": "Homeware and clothes", "la": 34.690212, "lo": 135.190366, "h": "", "d": "MUJI: simple homeware, stationery, snacks and clothes.", "x": 787, "y": 1878, "wk": null}, {"n": "Don Quijote", "kind": "Discount megastore", "la": 34.69317, "lo": 135.189748, "h": "24/7", "d": "Huge discount store: snacks, sweets, cosmetics, gadgets and souvenirs. Tax-free with a passport; often open very late.", "x": 743, "y": 1624, "wk": null}, {"n": "Daiso", "kind": "100-yen shop", "la": 34.691078, "lo": 135.191753, "h": "10:00-20:00", "d": "100-yen shop: kitchen bits, stationery, snacks and cheap fun gifts (most items 110 yen).", "x": 885, "y": 1804, "wk": null}, {"n": "GU", "kind": "Clothes shop", "la": 34.691664, "lo": 135.193703, "h": "", "d": "UNIQLO's cheaper, more fashion-led sister brand.", "x": 1022, "y": 1753, "wk": null}, {"n": "Meganesuper", "kind": "Discount megastore", "la": 34.691799, "lo": 135.192869, "h": "", "d": "Huge discount store: snacks, sweets, cosmetics, gadgets and souvenirs. Tax-free with a passport; often open very late.", "x": 963, "y": 1742, "wk": null}, {"n": "スギ薬局", "kind": "Drugstore", "la": 34.695448, "lo": 135.189764, "h": "", "d": "Drugstore chain for medicines, toiletries and snacks.", "x": 744, "y": 1428, "wk": null}, {"n": "MUJI", "kind": "Homeware and clothes", "la": 34.692667, "lo": 135.194709, "h": "", "d": "MUJI: simple homeware, stationery, snacks and clothes.", "x": 1093, "y": 1667, "wk": null}, {"n": "Matsumoto Kiyoshi", "kind": "Drugstore", "la": 34.694144, "lo": 135.193278, "h": "10:00-22:00", "d": "Drugstore chain: medicines, plasters, skincare and Japanese cosmetics.", "x": 992, "y": 1540, "wk": null}, {"n": "Meganesuper", "kind": "Discount megastore", "la": 34.693573, "lo": 135.195095, "h": "", "d": "Huge discount store: snacks, sweets, cosmetics, gadgets and souvenirs. Tax-free with a passport; often open very late.", "x": 1121, "y": 1589, "wk": null}, {"n": "Daimaru Kobe", "kind": "Department store", "la": 34.688668, "lo": 135.190424, "h": "", "d": "Big department store with a basement food hall (depachika) for sweets, bento and beautifully wrapped gifts.", "x": 791, "y": 2011, "wk": null}], "labels": {"roads": [{"t": "Kobe Akashi Line", "x": 833, "y": 1777, "a": -36.1}, {"t": "Shin-Kobe Station Line", "x": 1245, "y": 2028, "a": 66.5}, {"t": "Kobe City Major Prefectural Road Sanroku Line", "x": 448, "y": 1255, "a": -20.6}, {"t": "Kitano-dori", "x": 881, "y": 945, "a": -23.1}, {"t": "Shin-Kobe Tunnel", "x": 1625, "y": 1293, "a": 59.4}, {"t": "Sanroku Bypass", "x": 1280, "y": 723, "a": 62.1}, {"t": "Nagata Kusunoki Hio Line", "x": 1838, "y": 444, "a": -16.5}, {"t": "National Highway Route 2", "x": 1768, "y": 1275, "a": -25.4}, {"t": "Yamate Trunk Road", "x": 773, "y": 1397, "a": -33.1}, {"t": "Harbor Highway", "x": 1857, "y": 1952, "a": -33.0}, {"t": "Kitano-zaka", "x": 788, "y": 1041, "a": 67.0}, {"t": "Sannnomiya Chuo-dori", "x": 1056, "y": 1802, "a": -24.0}, {"t": "Higashimachi Street", "x": 1113, "y": 1868, "a": 74.8}, {"t": "Kyomachi-suji", "x": 1011, "y": 1921, "a": -86.8}, {"t": "Akashimachi-suji", "x": 837, "y": 2008, "a": -87.5}, {"t": "Uramachi-dori", "x": 789, "y": 1974, "a": -18.3}, {"t": "Kokutai Road", "x": 1255, "y": 870, "a": -22.9}, {"t": "Itohmachi-suji", "x": 1115, "y": 2024, "a": -87.4}, {"t": "Nadahama-Wakihama Line", "x": 1881, "y": 1585, "a": -46.3}, {"t": "Yamate-kansen", "x": 232, "y": 1780, "a": -46.2}, {"t": "Isogami Road", "x": 1204, "y": 1680, "a": 63.4}], "places": [{"t": "Shin-Kobe Stn", "x": 1161, "y": 633, "w": "stn"}, {"t": "Kasuganomichi Stn", "x": 1846, "y": 777, "w": "stn"}, {"t": "Kobe-Sannomiya Stn", "x": 963, "y": 1625, "w": "stn"}, {"t": "Boeki Center Stn", "x": 1429, "y": 1946, "w": "stn"}, {"t": "Motomachi Stn", "x": 560, "y": 1933, "w": "stn"}, {"t": "Sannomiya Stn", "x": 1120, "y": 1479, "w": "stn"}, {"t": "Kobe Sannomiya Stn", "x": 1144, "y": 1582, "w": "stn"}, {"t": "Sannomiya-Hanadokeimae Stn", "x": 1178, "y": 1745, "w": "stn"}, {"t": "Kenchomae Stn", "x": 336, "y": 1809, "w": "stn"}, {"t": "Kyukyoryuchi-Daimarumae Stn", "x": 802, "y": 1932, "w": "stn"}, {"t": "Ikuta Shrine", "x": 795, "y": 1486, "w": "site"}]}};
+const COL = {food:'#C2643A', coffee:'#7A5230', shop:'#4C6A8A', sight:'#9A7434'};
+const GN = {sight:'Sights', food:'Restaurants & food', coffee:'Coffee', shop:'Shops'};
+const ORDER = ['sight', 'food', 'coffee', 'shop'];
+let on = new Set(ORDER);
+const T = Object.assign(D.walk ? {walk:true} : {}, D.hotel ? {streets:true, zone:true, ring:false} : {streets:true, zone:true});
+const TL = {walk:'Suggested walk', streets:'Best streets', zone:'Wander zone', ring:'10 min from hotel'};
+const CFG = {"city": "Kobe", "area": "Kobe", "day1": 9, "dayopts": [["Mo", "Mon 21 Dec"], ["Tu", "Tue 22 Dec"]], "gq": "Chuo Ward, Kobe", "zones": [], "planOnly": true, "view": [337, 221, 1750, 1939], "hotel": "THE FLAG Shinsaibashi", "hotelImg": "c_flag.jpg", "hotelWhen": "Mon 21 – Wed 23"};
+if (CFG.planOnly) { on = new Set(); }   // start with only our itinerary showing
+const DAYOPT = [['', 'Any day']].concat(CFG.dayopts);
+let day = '';
+const NS = 'http://www.w3.org/2000/svg';
+const ov = document.getElementById('ov');
+const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const gWard = el('g', {}), gZone = el('g', {}), gStreet = el('g', {}), gRing = el('g', {}), gWl = el('g', {'pointer-events':'none'}), gPts = el('g', {}), gPins = el('g', {});
+[gWard, gZone, gStreet, gRing, gWl].forEach(g => ov.appendChild(g));
+// ward borders and names, styled like the trip maps
+const wLab = [];
+E.wards.forEach(w => {
+  gWard.appendChild(el('path', {d:w.d, fill:w.col, 'fill-opacity':.16, stroke:w.dark, 'stroke-opacity':.7, 'stroke-width':5, 'stroke-linejoin':'round'}));
+  const t = el('text', {x:w.lx, y:w.ly, 'text-anchor':'middle', 'font-family':'Montserrat', 'font-weight':700, 'letter-spacing':6, fill:w.dark, 'fill-opacity':.85}); t.textContent = w.lab.toUpperCase(); gWl.appendChild(t); wLab.push(t);
+});
+gZone.appendChild(el('path', {d: D.fringe, fill:'#B59F86', 'fill-opacity':'.12', 'fill-rule':'evenodd'}));
+gZone.appendChild(el('path', {d: D.core, fill:'#B59F86', 'fill-opacity':'.22', 'fill-rule':'evenodd'}));
+const stEl = {}, stLab = [];
+D.streets.forEach(st => { const p = el('path', {d: st.d, fill:'none', stroke:'#7A6248', 'stroke-width':'14', 'stroke-linecap':'round', 'stroke-linejoin':'round', 'stroke-opacity':'.75', class:'pt'}); gStreet.appendChild(p); stEl[st.id] = p;
+  p.addEventListener('mouseenter', () => { p.setAttribute('stroke-opacity', 1); if (!locked) showStreet(st); }); p.addEventListener('mouseleave', () => p.setAttribute('stroke-opacity', .75)); });
+const gStLab = el('g', {'pointer-events':'none'}); ov.appendChild(gStLab);
+// map labels: main road names and landmarks, like a normal street map
+const LBL = E.labels || {roads:[], places:[]}, gMapLab = el('g', {'pointer-events':'none'}); ov.insertBefore(gMapLab, gWl);
+const mapLab = [];
+LBL.roads.forEach(r => { const t = el('text', {x:r.x, y:r.y, 'text-anchor':'middle', 'font-family':'Montserrat', 'font-weight':500, fill:'#6E6A64', stroke:'#FFFFFF', 'paint-order':'stroke', transform:`rotate(${r.a} ${r.x} ${r.y})`}); t.textContent = r.t; t.dataset.k = 'r'; gMapLab.appendChild(t); mapLab.push(t); });
+LBL.places.forEach(p => { const t = el('text', {x:p.x, y:p.y, 'text-anchor':'middle', 'font-family':'Montserrat', 'font-weight':600, fill: p.w === 'water' ? '#4E86AE' : p.w === 'stn' ? '#7A5A63' : '#5F5446', stroke: p.w === 'water' ? 'none' : '#F2EFE9', 'paint-order':'stroke', 'font-style': p.w === 'water' ? 'italic' : 'normal'}); t.textContent = p.t; t.dataset.k = p.w; gMapLab.appendChild(t); mapLab.push(t); });
+D.streets.forEach(st => { const t = el('text', {x: (st.bb[0] + st.bb[2]) / 2, y: (st.bb[1] + st.bb[3]) / 2, 'text-anchor':'middle', 'font-family':'Montserrat', 'font-weight':700, 'letter-spacing':1.5, fill:'#5E4A35', stroke:'#F7F5F1', 'stroke-width':6, 'paint-order':'stroke'}); t.textContent = st.name.toUpperCase(); gStLab.appendChild(t); stLab.push(t); });
+const gWalk = el('g', {}); ov.appendChild(gWalk);
+if (D.walk) {
+  const WD = 'M' + D.walk.pts.map(p => p.join(',')).join('L');
+  const NAVY = '#23303F';
+  gWalk.appendChild(el('path', {d: WD, fill:'none', stroke:NAVY, 'stroke-opacity':.16, 'stroke-width':22, 'stroke-linecap':'round', 'stroke-linejoin':'round'}));
+  gWalk.appendChild(el('path', {d: WD, fill:'none', stroke:'#fff', 'stroke-width':8, 'stroke-linecap':'round', 'stroke-linejoin':'round'}));
+  const wl = el('path', {d: WD, fill:'none', stroke:NAVY, 'stroke-width':4.5, 'stroke-linecap':'round', 'stroke-linejoin':'round'}); gWalk.appendChild(wl);
+  // arrowheads every ~140 m so the direction is clear without labels
+  const L = wl.getTotalLength(), stepA = 140 / D.mpp;
+  for (let d = stepA / 2; d < L; d += stepA) { const p = wl.getPointAtLength(d), q = wl.getPointAtLength(Math.min(L, d + 6)), r = wl.getPointAtLength(Math.max(0, d - 6));
+    gWalk.appendChild(el('path', {d:'M-7,-8L6,0L-7,8Z', fill:NAVY, stroke:'#fff', 'stroke-width':2, 'stroke-linejoin':'round', transform:`translate(${p.x},${p.y}) rotate(${Math.atan2(q.y - r.y, q.x - r.x) * 180 / Math.PI})`})); }
+  // a wide invisible line on top so hovering anywhere near the walk shows what it is
+  const hit = el('path', {d: WD, fill:'none', stroke:'#000', 'stroke-opacity':0, 'stroke-width':26, class:'pt'}); gWalk.appendChild(hit);
+  hit.addEventListener('mouseenter', () => { if (!locked) showWalk(); });
+  hit.addEventListener('click', e => { e.stopPropagation(); locked = false; showWalk(); locked = true; });
+}
+function showWalk() { cur = null;
+  const W = D.walk, paras = (W.text || []).map(p => `<p class="ds" style="margin-top:12px">${p}</p>`).join('');
+  info.innerHTML = `<div class="tx"><p class="kk" style="color:#23303F">Suggested walk · Day ${W.day} · about ${(W.m / 1000).toFixed(1)} km</p>${paras}<p class="ln" style="margin-top:14px">The line follows the guides' best streets and passes the places on this map; arrows show the direction. Wander off it as you like.</p></div>`;
+}
+ov.appendChild(gPts); ov.appendChild(gPins);
+const ringR = 10 * 75 / 1.3 / D.mpp;
+if (D.hotel) gRing.appendChild(el('circle', {cx:D.hotel[0], cy:D.hotel[1], r:ringR, fill:'#23303F', 'fill-opacity':'.05', stroke:'#23303F', 'stroke-width':'3', 'stroke-dasharray':'12 10'}));
+// opening hours (OpenStreetMap format, common cases only)
+const DAYS = ['Mo','Tu','We','Th','Fr','Sa','Su'];
+function openOn(h, d) {
+  if (!h) return null; if (h.trim() === '24/7') return true;
+  let res = null;
+  for (let r of h.split(';')) {
+    r = r.trim(); if (!r || /^(PH|SH)/.test(r)) continue;
+    const m = r.match(/^((?:[A-Z][a-z](?:-[A-Z][a-z])?,?)+)\s+(.*)$/);
+    let days = DAYS, rest = r;
+    if (m) { days = []; rest = m[2]; m[1].split(',').filter(Boolean).forEach(part => { const [a, b] = part.split('-'); const i = DAYS.indexOf(a), j = b ? DAYS.indexOf(b) : i; if (i < 0 || j < 0) return; for (let k = i; ; k = (k + 1) % 7) { days.push(DAYS[k]); if (k === j) break; } }); }
+    else if (!/\d/.test(r)) continue;
+    if (!days.includes(d)) continue;
+    res = !/off|closed/.test(rest);
+  }
+  return res;
+}
+const DN = {Mo:'Mon', Tu:'Tue', We:'Wed', Th:'Thu', Fr:'Fri', Sa:'Sat', Su:'Sun'};
+const nice = h => h.replace(/Mo-Su\s*/g, 'Daily ').replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su)\b/g, m => DN[m]).replace(/(\d\d:\d\d)-(\d\d:\d\d)/g, '$1–$2').replace(/\boff\b/g, 'closed').replace(/;\s*/g, ' · ').replace(/,(?=\S)/g, ', ');
+const P = E.picks;
+P.forEach((p, i) => { p.i = i; });
+const dots = P.map(p => { const c = el('circle', {cx:p.x, cy:p.y, fill: p.t === 'rec' ? COL[p.g] : '#fff', stroke: p.t === 'rec' ? '#fff' : COL[p.g], class:'pt'});
+  c.addEventListener('mouseenter', () => { if (!locked) showPlace(p, c); }); c.addEventListener('mouseleave', () => { if (!locked) clearHL(); }); c.addEventListener('click', e => { e.stopPropagation(); locked = false; showPlace(p, c); locked = true; }); gPts.appendChild(c); return c; });
+// convenience stores (7-Eleven, FamilyMart): small squares, own filter
+const KB = E.kb || [], KBC = {'7':'#3C8C5A', 'f':'#2F78B4'}, KBN = {'7':'7-Eleven', 'f':'FamilyMart'};
+let kbOn = !CFG.planOnly;
+const gKb = el('g', {}); gPts.parentNode.insertBefore(gKb, gPts);
+const kbs = KB.map(q => { const r = el('rect', {fill:KBC[q.k], stroke:'#fff', class:'pt', rx:1});
+  r.addEventListener('mouseenter', () => { if (!locked) showKb(q); }); r.addEventListener('click', e => { e.stopPropagation(); locked = false; showKb(q); locked = true; }); gKb.appendChild(r); return r; });
+// big-name chain stores (Don Quijote, Daiso, UNIQLO...): own filter
+const CH = E.ch || [], CHC = '#8A5A9E';
+let chOn = !CFG.planOnly;
+const gCh = el('g', {}); gPts.parentNode.insertBefore(gCh, gPts);
+const chs = CH.map(q => { const r = el('rect', {fill:CHC, stroke:'#fff', class:'pt', rx:1, transform:''});
+  r.addEventListener('mouseenter', () => { if (!locked) showCh(q); }); r.addEventListener('click', e => { e.stopPropagation(); locked = false; showCh(q); locked = true; }); gCh.appendChild(r); return r; });
+// trip plan pins + hotel
+const pins = [];
+function pinG(x, y, lab, kind) {
+  const g = el('g', {class:'pt'}); const fill = kind === 'h' ? '#B59F86' : kind === 'o' ? '#fff' : kind === 'd2' ? '#5E7389' : '#23303F', tc = kind === 'o' ? '#23303F' : '#F7F5F1';
+  if (kind === 'o') { g.appendChild(el('circle', {r:12, fill:'#fff', stroke:'#3F8F87', 'stroke-width':5})); g.appendChild(el('circle', {r:4.5, fill:'#3F8F87'})); g.dataset.x = x; g.dataset.y = y; gPins.appendChild(g); pins.push(g); return g; }
+  g.appendChild(el('circle', {r:17, fill, stroke: kind === 'o' ? '#23303F' : '#fff', 'stroke-width':3}));
+  const t = el('text', {y:6, 'text-anchor':'middle', 'font-family':'Montserrat', 'font-weight':600, 'font-size':16, fill:tc}); t.textContent = lab; g.appendChild(t);
+  g.dataset.x = x; g.dataset.y = y; gPins.appendChild(g); pins.push(g); return g;
+}
+const MAINDAY = D.walk ? D.walk.day : CFG.day1;
+D.plan.forEach(p => { const g = pinG(p.x, p.y, p.lab, p.opt ? 'o' : (p.day && p.day !== MAINDAY) ? 'd2' : 's'); g.addEventListener('mouseenter', () => { if (!locked) showPlan(p); }); });
+if (D.hotel) pinG(D.hotel[0], D.hotel[1], 'H', 'h').addEventListener('mouseenter', () => { if (!locked) showHotel(); });
+// ----- zoom and pan
+const map = document.getElementById('map'), inner = document.getElementById('inner');
+let s = 0.5, tx = 0, ty = 0;
+function clamp() { tx = Math.min(0, Math.max(VW - 2016 * s, tx)); ty = Math.min(0, Math.max(VH - 2160 * s, ty)); }
+function apply() {
+  clamp(); inner.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+  const rs = 5.5 + 3 * (s - 0.5);            // on-screen dot radius grows as you zoom in (5.5 px → 16 px)
+  dots.forEach((c, i) => { const r = (P[i].t === 'rec' ? rs + 1.5 : rs) / s; c.setAttribute('r', r); c.setAttribute('stroke-width', (P[i].t === 'rec' ? 1.6 : 2.4) / s); });
+  if (hlDot) hlDot.setAttribute('stroke-width', 3.5 / s);
+  const ks = (4.2 + 2.2 * (s - 0.5)) / s; chs.forEach((r, i) => { const k2 = ks * 1.15; r.setAttribute('x', CH[i].x - k2); r.setAttribute('y', CH[i].y - k2); r.setAttribute('width', 2 * k2); r.setAttribute('height', 2 * k2); r.setAttribute('stroke-width', 1.3 / s); r.setAttribute('transform', `rotate(45 ${CH[i].x} ${CH[i].y})`); });
+  kbs.forEach((r, i) => { r.setAttribute('x', KB[i].x - ks); r.setAttribute('y', KB[i].y - ks); r.setAttribute('width', 2 * ks); r.setAttribute('height', 2 * ks); r.setAttribute('stroke-width', 1.3 / s); });
+  pins.forEach(g => g.setAttribute('transform', `translate(${g.dataset.x},${g.dataset.y}) scale(${0.85 / s})`));
+  Object.values(stEl).forEach(p => p.setAttribute('stroke-width', 7 / s)); stLab.forEach(t => { t.setAttribute('font-size', 13 / s); t.setAttribute('stroke-width', 5 / s); t.setAttribute('dy', -14 / s); t.style.display = s >= 1.1 ? '' : 'none'; });
+  gWard.querySelectorAll('path').forEach(p => p.setAttribute('stroke-width', 3.5 / s));
+  mapLab.forEach(t => { const fs = (t.dataset.k === 'r' ? 11.5 : 12.5) / s; t.setAttribute('font-size', fs); t.setAttribute('stroke-width', 3.5 / s); t.setAttribute('dy', t.dataset.k === 'r' ? fs * 0.35 : -16 / s); t.style.display = ((t.dataset.k === 'r' || t.dataset.k === 'stn') && s < 0.75) ? 'none' : ''; });
+  wLab.forEach(t => { t.setAttribute('font-size', Math.max(30, 34 / s)); t.setAttribute('letter-spacing', Math.max(5, 6 / s)); });
+}
+function zoomAt(f, cx, cy) { const ns = Math.min(4, Math.max(0.5, s * f)); tx = cx - (cx - tx) * ns / s; ty = cy - (cy - ty) * ns / s; s = ns; apply(); }
+const sc = () => EMB ? 1 : document.getElementById('stage').getBoundingClientRect().width / 1920;
+map.addEventListener('wheel', e => { e.preventDefault(); const b = map.getBoundingClientRect(), k = sc(); zoomAt(e.deltaY < 0 ? 1.18 : 1 / 1.18, (e.clientX - b.left) / k, (e.clientY - b.top) / k); }, {passive:false});
+let drag = null;
+map.addEventListener('click', e => { if (!e.target.closest('.pt') && (!drag0 || Math.abs(tx - drag0.tx) + Math.abs(ty - drag0.ty) < 3)) locked = false; });
+let drag0 = null;
+map.addEventListener('pointerdown', e => { drag0 = {tx, ty}; if (e.target.closest('.zb')) return; drag = {x:e.clientX, y:e.clientY, tx, ty}; map.classList.add('drag'); });
+window.addEventListener('pointermove', e => { if (!drag) return; const k = sc(); tx = drag.tx + (e.clientX - drag.x) / k; ty = drag.ty + (e.clientY - drag.y) / k; apply(); });
+window.addEventListener('pointerup', () => { drag = null; map.classList.remove('drag'); });
+document.getElementById('zin').onclick = () => zoomAt(1.5, VW / 2, VH / 2);
+document.getElementById('zout').onclick = () => zoomAt(1 / 1.5, VW / 2, VH / 2);
+function zoomTo(bb) { const [x0, y0, x1, y1] = bb, pad = 120; s = Math.min(4, Math.max(0.5, Math.min(VW / (x1 - x0 + pad * 2), VH / (y1 - y0 + pad * 2)))); tx = VW / 2 - (x0 + x1) / 2 * s; ty = VH / 2 - (y0 + y1) / 2 * s; apply(); }
+const home = () => zoomTo([Math.min(...P.map(p => p.x)), Math.min(...P.map(p => p.y)), Math.max(...P.map(p => p.x)), Math.max(...P.map(p => p.y))]);
+document.getElementById('zre').onclick = home;
+// ----- filters
+const st = p => day ? openOn(p.h, day) : null;
+function visible(p) { return on.has(p.g) && (!day || st(p) !== false); }
+const sel = document.getElementById('day');
+DAYOPT.forEach(([v, l], i) => { const o = document.createElement('option'); o.value = i; o.textContent = l; sel.appendChild(o); });
+sel.onchange = () => { day = DAYOPT[sel.value][0]; dlabel = DAYOPT[sel.value][1]; refresh(); };
+let dlabel = '';
+function refresh() {
+  P.forEach((p, i) => { const vis = visible(p); dots[i].style.display = vis ? '' : 'none'; dots[i].setAttribute('opacity', day && st(p) === null ? .45 : 1); });
+  gZone.style.display = T.zone ? '' : 'none'; gRing.style.display = T.ring ? '' : 'none';
+  gStreet.style.display = gStLab.style.display = T.streets ? '' : 'none'; gWalk.style.display = T.walk ? '' : 'none';
+  gKb.style.display = kbOn ? '' : 'none'; gCh.style.display = chOn ? '' : 'none';
+  const c = document.getElementById('cats'); c.innerHTML = '';
+  ORDER.forEach(g => { const n = P.filter(p => p.g === g && (!day || st(p) !== false)).length; const b = document.createElement('span'); b.className = 'ch' + (on.has(g) ? '' : ' off'); b.innerHTML = `<i style="background:${COL[g]}"></i>${GN[g]} <b>${n}</b>`; b.onclick = () => { on.has(g) ? on.delete(g) : on.add(g); refresh(); }; c.appendChild(b); });
+  if (KB.length) { const b = document.createElement('span'); b.className = 'ch' + (kbOn ? '' : ' off'); b.innerHTML = `<i style="background:${KBC['7']};border-radius:2px"></i><i style="background:${KBC.f};border-radius:2px;margin-left:-3px"></i>7-Eleven &amp; FamilyMart <b>${KB.length}</b>`; b.onclick = () => { kbOn = !kbOn; refresh(); }; c.appendChild(b); }
+  if (CH.length) { const b = document.createElement('span'); b.className = 'ch' + (chOn ? '' : ' off'); b.innerHTML = `<i style="background:${CHC};border-radius:1px;transform:rotate(45deg) scale(.85)"></i>Big chain stores <b>${CH.length}</b>`; b.onclick = () => { chOn = !chOn; refresh(); }; c.appendChild(b); }
+  const shut = day ? P.filter(p => on.has(p.g) && st(p) === false).length : 0, unk = day ? P.filter(p => on.has(p.g) && st(p) === null).length : 0;
+  document.getElementById('dnote').textContent = day ? `${shut} hidden as closed · ${unk} faded, hours not known` : 'Pick a day to hide places that are closed';
+  const t = document.getElementById('tg'); t.innerHTML = '';
+  Object.keys(T).forEach(k => { const l = document.createElement('label'); l.innerHTML = `<i class="sw${T[k] ? ' on' : ''}"></i>${TL[k]}`; l.onclick = () => { T[k] = !T[k]; refresh(); }; t.appendChild(l); });
+}
+// ----- info panel
+const info = document.getElementById('info');
+const HINT = '<div class="tx"><p class="hint">Hover over a dot, a numbered stop or a highlighted street to see what it is and why it is on the map.<br>Scroll or use + and − to zoom; drag to move around.<br>Click a dot to keep it selected; use + Add photo (or drop or paste an image on this panel) to add your own.</p></div>';
+info.innerHTML = '';
+let hlDot = null, cur = null; var locked = false;
+// ----- your own photos: stored with the page (assets + db), shown before the free-source photos
+const key = p => p.n.normalize('NFKD').replace(/[^\w]+/g, '_').toLowerCase();
+let ASSETS = null, DB = null, MY = {}, busy = '';
+(async () => {
+  try {
+    const [a, d] = await Promise.all([claude.use('assets'), claude.use('db')]);
+    if (!a || !d) return;
+    ASSETS = a; DB = d;
+    DB.collection('myphotos').onSnapshot(snap => {
+      MY = {}; (snap.docs || snap).forEach(doc => { const v = doc.data ? doc.data() : doc; MY[doc.id] = (v && v.items) || []; });
+      if (cur) showPlace(cur, dots[cur.i]);
+    }, () => {});
+    if (cur) showPlace(cur, dots[cur.i]);
+  } catch (e) {}
+})();
+function shrink(file) {
+  return new Promise((res, rej) => { const img = new Image(); img.onload = () => { const k = Math.min(1, 1400 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => b ? res(b) : rej(), 'image/jpeg', 0.86); URL.revokeObjectURL(img.src); }; img.onerror = rej; img.src = URL.createObjectURL(file); });
+}
+async function addPhotos(files) {
+  const p = cur; if (!p || !ASSETS) return;
+  const imgs = [...files].filter(f => f.type && f.type.startsWith('image/')); if (!imgs.length) return;
+  busy = 'Adding photo…'; showPlace(p, dots[p.i]);
+  try {
+    const items = [...(MY[key(p)] || [])];
+    for (const f of imgs) { const b = await shrink(f).catch(() => f); const r = await ASSETS.upload(b); items.push({id: r.id}); }
+    MY[key(p)] = items; await DB.doc('myphotos/' + key(p)).set({name: p.n, items}); busy = '';
+  } catch (e) { busy = 'Could not add that photo. Try a JPEG or PNG.'; }
+  if (cur === p) showPlace(p, dots[p.i]);
+}
+async function removePhoto(p, id) {
+  const items = (MY[key(p)] || []).filter(x => x.id !== id); MY[key(p)] = items; showPlace(p, dots[p.i]);
+  try { await DB.doc('myphotos/' + key(p)).set({name: p.n, items}); await ASSETS.delete(id); } catch (e) {}
+}
+const picker = document.createElement('input'); picker.type = 'file'; picker.accept = 'image/*'; picker.multiple = true; picker.style.display = 'none'; document.body.appendChild(picker);
+picker.onchange = () => { addPhotos(picker.files); picker.value = ''; };
+document.addEventListener('paste', e => { if (!cur || !ASSETS) return; const f = [...(e.clipboardData && e.clipboardData.files || [])]; if (f.length) { e.preventDefault(); addPhotos(f); } });
+const infoEl = document.getElementById('info');
+['dragenter', 'dragover'].forEach(t => infoEl.addEventListener(t, e => { if (!cur || !ASSETS) return; e.preventDefault(); infoEl.classList.add('drop'); }));
+['dragleave', 'drop'].forEach(t => infoEl.addEventListener(t, () => infoEl.classList.remove('drop')));
+infoEl.addEventListener('drop', e => { if (!cur || !ASSETS) return; e.preventDefault(); addPhotos(e.dataTransfer.files); });
+infoEl.addEventListener('click', e => { const x = e.target.closest('[data-rm]'); if (x && cur) { e.stopPropagation(); removePhoto(cur, x.dataset.rm); return; } if (e.target.closest('[data-add]')) picker.click(); });
+function clearHL() { if (hlDot) { const p = P[dots.indexOf(hlDot)]; hlDot.setAttribute('stroke', p.t === 'rec' ? '#fff' : COL[p.g]); apply(); hlDot = null; } }
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+const area = p => { for (const z of (CFG.zones || [])) if (p.la >= z[0] && p.la <= z[1] && p.lo >= z[2] && p.lo <= z[3]) return z[4]; return CFG.gq; };
+const earth = (la, lo) => `https://earth.google.com/web/@${(+la).toFixed(6)},${(+lo).toFixed(6)},15a,320d,35y,0h,65t,0r`;
+const EBTN = (la, lo) => `<a href="${earth(la, lo)}" target="_blank" rel="noopener" title="Opens a tilted 3D view in Google Earth">Google Earth 3D</a>`;
+const gmaps = p => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.n + ', ' + area(p));
+const PL = {site:'From its website', plan:'Trip photo', wiki:'Wikipedia', commons:'Wikimedia Commons'};
+function showPlace(p, c) {
+  clearHL(); c.setAttribute('stroke', '#23303F'); c.setAttribute('stroke-width', 3.5 / s); hlDot = c; cur = p;
+  const o = day ? openOn(p.h, day) : null;
+  const stt = !day ? '' : o === true ? `<span class="open">Open ${esc(dlabel)}</span>` : o === false ? `<span class="shut">Closed ${esc(dlabel)}</span>` : `<span>Hours not known</span>`;
+  const tier = p.t === 'rec' ? '<span class="tier">Recommended</span>' : '<span class="tier o">Worth a look</span>';
+  const where = (p.off ? `Just off the map to the ${p.offdir || 'edge'}, about ${Math.round(p.off / 50) * 50 + 100} m past the edge · ` : '') + (p.on ? `On ${esc(p.on)} · ` : '') + (p.wk ? `<b>${p.wk} min</b> walk from the hotel` : '') + (p.ap ? ' · map position approximate' : '');
+  const mine = (MY[key(p)] || []).map(x => `<div style="background-image:url('/_blob/${esc(x.id)}')"><span>Your photo</span><button class="x" data-rm="${esc(x.id)}" title="Remove this photo">×</button></div>`);
+  const free = p.ph.map(f => `<div style="background-image:url('${f[0] === 'plan' ? 'col' : 'photos'}/${f[1]}')"><span>${PL[f[0]]}</span></div>`);
+  const tiles = mine.concat(free).slice(0, 2);
+  const pics = tiles.length ? `<div class="ph below">${tiles.join('')}</div>` : '';
+  const links = (p.w ? `<a href="${esc(p.w)}" target="_blank" rel="noopener">Website</a>` : '') + `<a href="${gmaps(p)}" target="_blank" rel="noopener">Google Maps</a>` + EBTN(p.la, p.lo)
+    + (ASSETS ? `<button class="addb" data-add="1" title="Drop an image on this panel, paste it (Ctrl+V) or click to choose one">+ Add photo</button>` : '') + (busy ? `<span class="busy">${esc(busy)}</span>` : '');
+  const why = p.src.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ');
+  info.innerHTML = `<div class="tx"><p class="kk" style="color:${COL[p.g]}">${esc(p.k)}</p><p class="n nn">${esc(p.n)}</p>
+   <p class="ln">${where}${p.h ? ` · ${esc(nice(p.h))}` : ''}</p><div class="stat">${tier}${stt}</div>
+   ${p.d ? `<p class="ds">${esc(p.d)}</p>` : ''}${p.tr ? `<p class="ln"><b>Try:</b> ${esc(p.tr)}</p>` : ''}<p class="why">${esc(p.why)} Talked about in: ${why}</p><div class="lk">${links}</div></div>${pics}`;
+}
+function showKb(q) { cur = null; clearHL();
+  const h = q.h ? (/24\/7|00:00-24:00|00:00\+/.test(q.h) ? 'Open 24 hours' : 'Hours: ' + esc(nice(q.h))) : 'Most are open 24 hours';
+  const g = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(KBN[q.k] + ' ' + q.la + ',' + q.lo);
+  info.innerHTML = `<div class="tx"><p class="kk" style="color:${KBC[q.k]}">Convenience store</p><p class="n nn">${KBN[q.k]}</p><p class="ln">${q.wk ? `<b>${q.wk} min</b> walk from the hotel · ` : ''}${h}</p>
+   <p class="ds">Drinks, snacks, onigiri and hot food, plus an ATM that usually takes foreign cards (7-Eleven's reliably do).</p><div class="lk"><a href="${g}" target="_blank" rel="noopener">Google Maps</a>${EBTN(q.la, q.lo)}</div></div>`;
+}
+function showCh(q) { cur = null; clearHL();
+  const h = q.h ? (/24\/7/.test(q.h) ? 'Open 24 hours' : esc(nice(q.h))) : '';
+  const g = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q.n + ', ' + CFG.gq);
+  info.innerHTML = `<div class="tx"><p class="kk" style="color:${CHC}">${esc(q.kind)}</p><p class="n nn">${esc(q.n)}</p><p class="ln">${q.wk ? `<b>${q.wk} min</b> walk from the hotel` : ''}${h ? (q.wk ? ' · ' : '') + h : ''}</p>
+   <p class="ds">${esc(q.d)}</p><p class="why">A well-known chain, included because it's useful rather than recommended by a guide.</p><div class="lk"><a href="${g}" target="_blank" rel="noopener">Google Maps</a>${EBTN(q.la, q.lo)}</div></div>`;
+}
+function showPlan(p) { cur = null;
+  info.innerHTML = `${p.img ? `<img src="col/${esc(p.img)}" alt="">` : ''}<div class="tx">${p.k ? `<p class="kk" style="color:#23303F">${esc(p.k)}</p>` : ''}<p class="n nn">${esc(p.name)}</p><p class="ln" style="color:#23303F"><b>${p.opt ? 'Optional stop' : 'Stop ' + esc(p.lab)} on Day ${p.day || CFG.day1}</b>${p.time ? ' · ' + esc(p.time) : ''}</p>${p.d ? `<p class="ds">${esc(p.d)}</p>` : ''}${p.tr ? `<p class="ln"><b>Try:</b> ${esc(p.tr)}</p>` : ''}
+   ${p.best ? `<p class="ln"><b>Best time:</b> ${esc(p.best)}</p>` : ''}${p.hours ? `<p class="ln"><b>Hours:</b> ${esc(p.hours)}</p>` : ''}${p.allow ? `<p class="ln"><b>Allow:</b> ${esc(p.allow)}</p>` : ''}${(p.src && p.src.length) ? `<p class="why">Recommended by ${p.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(', ')}.</p>` : ''}<div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${p.la},${p.lo}" target="_blank" rel="noopener">Google Maps</a>${EBTN(p.la, p.lo)}</div></div>`;
+}
+function showHotel() { cur = null; info.innerHTML = `<img src="col/${CFG.hotelImg}" alt=""><div class="tx"><p class="k" style="color:#7A6248">Hotel</p><p class="n">${esc(CFG.hotel)}</p><p class="ln">${esc(CFG.hotelWhen)}. Switch on "10 min from hotel" to see roughly what is within a 10-minute walk.</p><div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CFG.hotel + ', ' + CFG.gq)}" target="_blank" rel="noopener">Google Maps</a>${EBTN(D.hotel_ll[0], D.hotel_ll[1])}</div></div>`; }
+function showStreet(st) { cur = null;
+  const n = P.filter(p => p.on === st.name).length;
+  const ph = st.ph || [];
+  const pics = ph.length ? `<div class="ph">${ph.slice(0, 2).map(f => `<div style="background-image:url('${f[0] === 'plan' ? 'col' : 'photos'}/${f[1]}')"><span>${PL[f[0]]}</span></div>`).join('')}</div>` : '';
+  info.innerHTML = `<div class="tx"><p class="kk" style="color:#7A6248">Street worth walking · ${st.len} m</p><p class="n nn">${esc(st.name)}</p><p class="ds">${esc(st.note)}</p>
+   ${n ? `<p class="ln"><b>${n}</b> of the picks are on this street.</p>` : ''}${(st.src && st.src.length) ? `<p class="ln">Recommended by ${st.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(', ')}.</p>` : ''}<div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(st.name + ', ' + CFG.gq)}" target="_blank" rel="noopener">Google Maps</a>${EBTN(st.la, st.lo)}</div></div>${pics.replace('class="ph"', 'class="ph below"')}`;
+}
+function fit() { if (EMB) return; const k = Math.min(innerWidth / 1920, innerHeight / 1080); const stg = document.getElementById('stage'); stg.style.transform = `translate(${(innerWidth - 1920 * k) / 2}px,${(innerHeight - 1080 * k) / 2}px) scale(${k})`; }
+addEventListener('resize', fit); fit();
+// inside the planner slideshow: pass slide-change keys up to the deck
+if (window.parent !== window) addEventListener('keydown', e => { if (['ArrowRight','ArrowLeft','PageUp','PageDown','Home',' '].includes(e.key)) { try { parent.dispatchEvent(new KeyboardEvent('keydown', {key: e.key})); } catch (_) {} } }); if (D.walk) showWalk();
+refresh(); if (CFG.view) { const [a0, o0, a1, o1] = CFG.view; zoomTo([a0, o0, a1, o1]); } else home();
+</script><script>
+// on the PC page the wheel moves the page; Ctrl + wheel (and a trackpad pinch) still zooms
+(function(){ let acc = 0, t = null;
+addEventListener('wheel', e => { let P; try { P = parent; } catch (x) { return; }
+  if (!P || P === window || !P.SCROLLMODE || e.ctrlKey) return;
+  if (e.target.closest && e.target.closest('#card')) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  acc += e.deltaY; clearTimeout(t); t = setTimeout(() => acc = 0, 200);
+  if (Math.abs(acc) > 50) { P.SCROLLSTEP(acc); acc = 0; } }, {capture: true, passive: false}); })();
+</script><script>
+if (EMB) {
+  const card = document.createElement('div'); card.id = 'card';
+  const x = document.createElement('button'); x.className = 'x0'; x.textContent = '\u2715'; x.title = 'Close';
+  x.onclick = e => { e.stopPropagation(); locked = false; };
+  card.appendChild(x); card.appendChild(document.getElementById('info'));
+  document.getElementById('map').appendChild(card);
+  card.addEventListener('pointerdown', e => e.stopPropagation()); card.addEventListener('wheel', e => e.stopPropagation());
+  card.addEventListener('click', e => e.stopPropagation());
+  // on the PC the card opens on the side away from what was clicked; if the place would still sit under it, the map slides it clear
+  let wasOn = false, lastPt = null;
+  document.getElementById('map').addEventListener('pointerdown', e => { const r = document.getElementById('map').getBoundingClientRect(); lastPt = {x: e.clientX - r.left, y: e.clientY - r.top}; }, true);
+  function placeCard() {
+    if (!lastPt || VW < 600) return; const right = lastPt.x < VW / 2;
+    card.style.left = right ? 'auto' : '72px'; card.style.right = right ? '18px' : 'auto';
+    const cw = 390, gap = 40, x0 = right ? VW - 18 - cw : 72, x1 = x0 + cw;
+    if (lastPt.x > x0 - gap && lastPt.x < x1 + gap) {
+      const free0 = right ? 0 : x1, free1 = right ? x0 : VW, want = (free0 + free1) / 2, dx = want - lastPt.x;
+      const t0 = tx, t1 = tx + dx, st = performance.now();
+      const step = n => { const k = Math.min(1, (n - st) / 280), q = 1 - Math.pow(1 - k, 3); tx = t0 + (t1 - t0) * q; apply(); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step); lastPt.x = want; }
+  }
+  // on a phone the page shows the card as a full sheet over everything; otherwise it sits over the map
+  let shown = '';
+  const sheet = () => { try { return parent !== window && parent.MOB && parent.SHOWCARD ? parent : null; } catch (e) { return null; } };
+  setInterval(() => { const pp = sheet(), on = !!locked;
+    if (!pp) { if (on && !wasOn) placeCard(); wasOn = on; document.documentElement.classList.toggle('lock', on); return; }
+    document.documentElement.classList.remove('lock');
+    if (on && info.innerHTML !== shown) { shown = info.innerHTML; pp.SHOWCARD(shown, location.pathname.replace(/[^/]*$/, ''), () => { locked = false; shown = ''; clearHL && clearHL(); }); }
+    else if (!on && shown) { shown = ''; pp.HIDECARD(); } }, 80);
+  addEventListener('resize', () => { const fresh = VW < 60 || VH < 60 || !window.VIEWED; const cx = (VW / 2 - tx) / s, cy = (VH / 2 - ty) / s; VW = innerWidth; VH = innerHeight; if (fresh) { if (VW > 60 && VH > 60) { startView(); window.VIEWED = true; } return; } tx = VW / 2 - cx * s; ty = VH / 2 - cy * s; apply(); });
+
+  // clicks on stop pins and streets open their card too (they only had hover before)
+  document.getElementById('ov').addEventListener('click', e => { const t = e.target.closest('.pt'); if (!t) return; locked = false; t.dispatchEvent(new MouseEvent('mouseenter')); locked = true; });
+  // touch: one finger drags (handled by the page), two fingers pinch-zoom; a tap near a dot counts as a tap on it
+  const P2 = new Map(); let pinch = null, down = null, tapHit = false;
+  const mapEl = document.getElementById('map');
+  mapEl.addEventListener('pointerdown', e => { P2.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (P2.size === 1) down = {x: e.clientX, y: e.clientY, t: Date.now()};
+    if (P2.size === 2) { const [a, b] = [...P2.values()]; pinch = {d: Math.hypot(a.x - b.x, a.y - b.y)}; drag = null; down = null; } }, true);
+  addEventListener('pointermove', e => { if (!P2.has(e.pointerId)) return; P2.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (pinch && P2.size >= 2) { const [a, b] = [...P2.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y), r = mapEl.getBoundingClientRect();
+      if (pinch.d > 0) zoomAt(d / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch.d = d; e.stopImmediatePropagation(); } }, true);
+  const up = e => { P2.delete(e.pointerId);
+    if (pinch) { if (P2.size < 2) { pinch = null; drag = null; } return; }
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8 && Date.now() - down.t < 600 && !e.target.closest('.pt') && !e.target.closest('#card') && !e.target.closest('.zb')) {
+      for (const [dx, dy] of [[0,0],[12,0],[-12,0],[0,12],[0,-12],[9,9],[-9,9],[9,-9],[-9,-9],[22,0],[-22,0],[0,22],[0,-22],[16,16],[-16,16],[16,-16],[-16,-16]]) {
+        const h = document.elementFromPoint(e.clientX + dx, e.clientY + dy), t = h && h.closest && h.closest('.pt');
+        if (t) { tapHit = true; t.dispatchEvent(new MouseEvent('click', {bubbles: true})); break; } } }
+    down = null; };
+  addEventListener('pointerup', up, true); addEventListener('pointercancel', e => { P2.delete(e.pointerId); pinch = null; down = null; }, true);
+  mapEl.addEventListener('click', e => { if (tapHit) { tapHit = false; e.stopPropagation(); } }, true);
+
+  document.getElementById('map').addEventListener('dragstart', e => e.preventDefault()); document.addEventListener('selectstart', e => { if (!e.target.closest || !e.target.closest('#card')) e.preventDefault(); });
+  // zoom limits: allow zooming out past the whole map (blank border round it), keep the map centred when it is smaller than the frame
+  const MWv = typeof MW !== 'undefined' ? MW : 2016, MHv = typeof MH !== 'undefined' ? MH : 2160;
+  const PADv = window.CTXPAD || 0;   // wider street layer drawn round the map
+  const ZMIN = () => Math.min(VW / (MWv + 2 * PADv), VH / (MHv + 2 * PADv)) * 0.85;
+  clamp = function () { const w = (MWv + 2 * PADv) * s, h = (MHv + 2 * PADv) * s, mx = VW * 0.35, my = VH * 0.35;   // may slide a little past the edges
+    let ox = tx - PADv * s, oy = ty - PADv * s;
+    ox = w < VW ? Math.min(VW - w + mx, Math.max(-mx, ox)) : Math.min(mx, Math.max(VW - w - mx, ox)); oy = h < VH ? Math.min(VH - h + my, Math.max(-my, oy)) : Math.min(my, Math.max(VH - h - my, oy));
+    tx = ox + PADv * s; ty = oy + PADv * s; };
+  zoomAt = function (f, cx, cy) { const ns = Math.min(4, Math.max(ZMIN(), s * f)); tx = cx - (cx - tx) * ns / s; ty = cy - (cy - ty) * ns / s; s = ns; apply(); };
+  zoomTo = function (bb, pad) { const [x0, y0, x1, y1] = bb; pad = pad == null ? 34 : pad; const L = pad ? 52 : 0;   // keep clear of the zoom buttons on the left
+    s = Math.min(4, Math.max(ZMIN(), Math.min((VW - L - pad * 2) / (x1 - x0 || 1), (VH - pad * 2) / (y1 - y0 || 1)))); tx = L / 2 + VW / 2 - (x0 + x1) / 2 * s; ty = VH / 2 - (y0 + y1) / 2 * s; apply(); };
+  document.getElementById('zre').onclick = () => zoomTo([-PADv, -PADv, MWv + PADv, MHv + PADv], 0);
+  document.getElementById('zre').title = 'Whole map';
+  // start on the day's own stops
+  // stations where we get off the train, placed from the plan stops' own positions (linear fit, lon and Mercator lat)
+  const mercY = la => Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360));
+  const fit1 = (xs, ys) => { const n = xs.length, mx = xs.reduce((a, b) => a + b) / n, my = ys.reduce((a, b) => a + b) / n;
+    let sxy = 0, sxx = 0; xs.forEach((x, i) => { sxy += (x - mx) * (ys[i] - my); sxx += (x - mx) ** 2; }); const b = sxy / sxx; return v => my + b * (v - mx); };
+  const GP = (D.plan || []).filter(p => p.la && p.lo);
+  const toX = GP.length > 2 ? fit1(GP.map(p => +p.lo), GP.map(p => p.x)) : null, toY = GP.length > 2 ? fit1(GP.map(p => mercY(+p.la)), GP.map(p => p.y)) : null;
+  const STN = [];
+  if (toX) (window.STATIONS || []).forEach(([nm, la, lo]) => { const x = toX(lo), y = toY(mercY(la));
+    const g = el('g', {class: 'pt'}); g.appendChild(el('rect', {x: -16, y: -16, width: 32, height: 32, rx: 8, fill: '#23303F', stroke: '#fff', 'stroke-width': 3}));
+    g.appendChild(el('rect', {x: -8, y: -10, width: 16, height: 15, rx: 4, fill: '#fff'})); g.appendChild(el('rect', {x: -5.5, y: -7.5, width: 11, height: 5, rx: 1.5, fill: '#23303F'}));
+    g.appendChild(el('circle', {cx: -4, cy: 2, r: 1.6, fill: '#23303F'})); g.appendChild(el('circle', {cx: 4, cy: 2, r: 1.6, fill: '#23303F'}));
+    g.appendChild(el('path', {d: 'M-6 8 L-9 12 M6 8 L9 12', stroke: '#fff', 'stroke-width': 2, 'stroke-linecap': 'round'}));
+    const t = el('text', {x: 22, y: 6, 'font-family': 'Montserrat', 'font-weight': 700, 'font-size': 15, fill: '#23303F', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke'}); t.textContent = nm; g.appendChild(t);
+    g.dataset.x = x; g.dataset.y = y; gPins.appendChild(g); pins.push(g); STN.push([x, y]);
+    g.addEventListener('mouseenter', () => { if (locked) return; cur = null; info.innerHTML = `<div class="tx"><p class="kk" style="color:#23303F">Station</p><p class="n nn">${esc(nm)}</p><p class="ds">Where we get off the train for this walk.</p><div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener">Google Maps</a></div></div>`; }); });
+  // the hotel pin gets its name beside it
+  if (D.hotel && CFG.hotel) pins.forEach(g => { const tt = g.querySelector('text'); if (tt && tt.textContent === 'H') { const t = el('text', {x: 22, y: 6, 'font-family': 'Montserrat', 'font-weight': 700, 'font-size': 15, fill: '#7A6248', stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke'}); t.textContent = CFG.hotel; g.appendChild(t); } });
+  apply();
+  // first view: the day's stops, its walk line and the station, with room round them for context
+  const startView = () => { const v = CFG.view;
+    const q = (D.plan || []).filter(p => !p.opt && (!v || (p.x >= v[0] && p.x <= v[2] && p.y >= v[1] && p.y <= v[3]))).map(p => [p.x, p.y]);
+    STN.forEach(p => { q.push(p); q.push([p[0] + 200, p[1]]); });
+    const walk = D.walk && D.walk.pts; (walk || []).forEach(p => { if (Array.isArray(p) && typeof p[0] === 'number') q.push(p); else if (Array.isArray(p)) p.forEach(r => Array.isArray(r) && typeof r[0] === 'number' && q.push(r)); });
+    if (q.length < 2) { v ? zoomTo(v) : home(); return; }
+    const x0 = Math.min(...q.map(p => p[0])), x1 = Math.max(...q.map(p => p[0])), y0 = Math.min(...q.map(p => p[1])), y1 = Math.max(...q.map(p => p[1]));
+    const w = Math.max(x1 - x0, 900), h = Math.max(y1 - y0, 900), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    zoomTo([cx - w * 0.62, cy - h * 0.62, cx + w * 0.62, cy + h * 0.62], 10); };
+  if (VW > 60 && VH > 60) { startView(); window.VIEWED = true; }
+  window.EX = {refresh: () => refresh(), cats: () => document.getElementById('cats'), tg: () => document.getElementById('tg')};
+}
+</script></body></html>
