@@ -157,6 +157,18 @@ html.m .mop .ph.n1{grid-template-rows:minmax(0,1fr)}
 #main.scroll .mappane iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#F3F0EA;opacity:0;transition:opacity .3s}
 #main.scroll::-webkit-scrollbar{width:0}
 #main.scroll .tgs{flex-wrap:nowrap;gap:12px;white-space:nowrap;margin-bottom:22px}#main.scroll .flt .key{display:none}#main.scroll .tgs label{gap:6px}
+
+/* phone: use the real visible screen height (iPhone home-screen app reports the wrong height at start) */
+@supports (height:100dvh){
+html.m #stage{height:100dvh}
+html.m #main{height:calc(100dvh - 56px)}
+html.m .panel{max-height:calc(100dvh - 72px)}
+html.m:not(.full) .mmap,html.m:not(.full) #frames{height:calc((100dvh - 56px) * .55)}
+html.m.full .mmap,html.m.full #frames{height:calc(100dvh - 56px)}
+}
+html.m .mop .ph{flex:none;height:100vw}
+html.m .mop{overflow-y:auto}
+html.m:not(.full) .mmap.im{height:min(100vw, calc((100dvh - 56px) * .55))}
 </style></head><body>
 <div id="stage">
  <div id="bar"><span class="logo serif" onclick="go('cover')">Japan</span><div id="tabs"><span id="mday"></span></div>
@@ -357,7 +369,7 @@ function mpart(p) {
   const d = DAY[p.day], x = partOf(p), ex = x.map.startsWith('ex:'), nxt = d.parts[p.part + 1];
   const head = x.label ? `Day ${d.n} · ${x.label.replace(' and ', ' & ')}` : `Day ${d.n}`;
   const rows = x.rows.slice(); if (x.eat) rows.push(['Eat', x.eat]); if (x.wet) rows.push(['If wet', x.wet]);
-  return `<div class="pg mp"><div class="mmap">${ex ? '<div style="height:100%;display:flex;align-items:center;justify-content:center"><span class="cap">Loading the map…</span></div>' : `<img src="img/${x.map.slice(4)}" alt="Area map">`}</div>
+  return `<div class="pg mp"><div class="mmap${ex ? '' : ' im'}">${ex ? '<div style="height:100%;display:flex;align-items:center;justify-content:center"><span class="cap">Loading the map…</span></div>' : `<img src="img/${x.map.slice(4)}" alt="Area map">`}</div>
    <div class="mcol"><div class="cap">${esc(d.date)}${d.parts.length > 1 ? ` · part ${p.part + 1} of ${d.parts.length}` : ''}</div>
    <div class="serif" style="font-size:30px;line-height:1.12;margin:6px 0 16px">${esc(head)}<br>${esc(x.title)}</div>
    ${x.hotel ? `<div class="hotel" style="padding:10px 14px;margin-bottom:16px"><span class="cap">Hotel · ${DATA.hotels[x.hotel][1]} nights</span><span class="serif" style="font-size:20px">${esc(DATA.hotels[x.hotel][0])}</span></div>` : ''}
