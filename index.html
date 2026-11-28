@@ -271,11 +271,11 @@ function route() {
     <div style="text-align:right"><div style="font-size:14px;font-weight:500">${dt}</div><div class="mute" style="font-size:13px;margin-top:4px">${DATA.hotels[h][1]} nights</div></div></div>`).join('')}</div></div>`;
 }
 function montage(ph) {
-  const im = (p, extra = '') => `<img src="${p[0]}" alt="" style="width:100%;height:100%;object-position:${p[1] || 'center'}${extra}">`;
+  const im = (p, extra = '') => `<img src="${p[0]}" alt="" style="display:block;width:100%;height:100%;object-fit:cover;object-position:${p[1] || 'center'}${extra}">`;
   if (ph.length === 1) return `<div style="position:absolute;left:620px;top:0;right:0;bottom:0">${im(ph[0])}</div>`;
-  if (ph.length === 2) return `<div style="position:absolute;left:620px;top:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:4px">${im(ph[0])}${im(ph[1])}</div>`;
-  return `<div style="position:absolute;left:620px;top:0;right:0;bottom:0;display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:1fr 1fr;gap:4px;background:#23303F">
-   <div style="grid-row:span 2">${im(ph[0])}</div><div>${im(ph[1])}</div><div>${im(ph[2])}</div></div>`;
+  if (ph.length === 2) return `<div style="position:absolute;left:620px;top:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:0">${im(ph[0])}${im(ph[1])}</div>`;
+  return `<div style="position:absolute;left:620px;top:0;right:0;bottom:0;display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:0;background:#23303F">
+   <div style="grid-row:span 2;min-height:0;overflow:hidden">${im(ph[0])}</div><div style="min-height:0;overflow:hidden">${im(ph[1])}</div><div style="min-height:0;overflow:hidden">${im(ph[2])}</div></div>`;
 }
 function opener(p) {
   const d = DAY[p.day];
