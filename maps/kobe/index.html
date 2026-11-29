@@ -424,22 +424,32 @@ if (EMB) {
   // clicks on stop pins and streets open their card too (they only had hover before)
   document.getElementById('ov').addEventListener('click', e => { const t = e.target.closest('.pt'); if (!t) return; locked = false; t.dispatchEvent(new MouseEvent('mouseenter')); locked = true; });
   // touch: one finger drags (handled by the page), two fingers pinch-zoom; a tap near a dot counts as a tap on it
-  const P2 = new Map(); let pinch = null, down = null, tapHit = false;
+  const P2 = new Map(); let pinch = null, down = null, tapHit = 0;
   const mapEl = document.getElementById('map');
   mapEl.addEventListener('pointerdown', e => { P2.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (P2.size === 1) down = {x: e.clientX, y: e.clientY, t: Date.now()};
     if (P2.size === 2) { const [a, b] = [...P2.values()]; pinch = {d: Math.hypot(a.x - b.x, a.y - b.y)}; drag = null; down = null; } }, true);
   addEventListener('pointermove', e => { if (!P2.has(e.pointerId)) return; P2.set(e.pointerId, {x: e.clientX, y: e.clientY});
     if (pinch && P2.size >= 2) { const [a, b] = [...P2.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y), r = mapEl.getBoundingClientRect();
       if (pinch.d > 0) zoomAt(d / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch.d = d; e.stopImmediatePropagation(); } }, true);
+  // a press and release without moving opens what is under the pointer straight away (mouse and touch alike);
+  // Safari can skip or retarget the click after a press that started a map drag, so we don't wait for it
+  const DBG = (() => { try { return /debug/.test(parent.location.search + location.search); } catch (e) { return /debug/.test(location.search); } })();
+  let dbgEl = null; const dbg = m => { if (!DBG) return; if (!dbgEl) { dbgEl = document.createElement('div'); dbgEl.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;background:#BC002D;color:#fff;font:12px/1.4 sans-serif;padding:4px 8px;max-height:40%;overflow:auto'; document.body.appendChild(dbgEl); } dbgEl.innerHTML = (new Date().toLocaleTimeString() + ' ' + String(m).replace(/</g, '&lt;')) + '<br>' + dbgEl.innerHTML.slice(0, 2000); };
+  if (DBG) { addEventListener('error', e => dbg('ERROR ' + e.message + ' @' + (e.lineno || '')));
+    ['pointerdown', 'pointerup', 'click'].forEach(t => addEventListener(t, e => dbg(t + ' ' + (e.pointerType || '') + ' on ' + (e.target.tagName || '?') + (e.target.closest && e.target.closest('.pt') ? ' [dot]' : '') + ' locked=' + locked), true));
+    dbg('debug on · ' + navigator.userAgent.slice(0, 90)); }
   const up = e => { P2.delete(e.pointerId);
     if (pinch) { if (P2.size < 2) { pinch = null; drag = null; } return; }
-    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8 && Date.now() - down.t < 600 && !e.target.closest('.pt') && !e.target.closest('#card') && !e.target.closest('.zb')) {
-      for (const [dx, dy] of [[0,0],[12,0],[-12,0],[0,12],[0,-12],[9,9],[-9,9],[9,-9],[-9,-9],[22,0],[-22,0],[0,22],[0,-22],[16,16],[-16,16],[16,-16],[-16,-16]]) {
-        const h = document.elementFromPoint(e.clientX + dx, e.clientY + dy), t = h && h.closest && h.closest('.pt');
-        if (t) { tapHit = true; t.dispatchEvent(new MouseEvent('click', {bubbles: true})); break; } } }
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 8 && Date.now() - down.t < 800 && !e.target.closest('#card') && !e.target.closest('.zb')) {
+      let t = e.target.closest && e.target.closest('.pt');
+      if (!t) { const h0 = document.elementFromPoint(e.clientX, e.clientY); t = h0 && h0.closest && h0.closest('.pt'); }
+      if (!t && e.pointerType === 'touch') for (const [dx, dy] of [[0,0],[12,0],[-12,0],[0,12],[0,-12],[9,9],[-9,9],[9,-9],[-9,-9],[22,0],[-22,0],[0,22],[0,-22],[16,16],[-16,16],[16,-16],[-16,-16]]) {
+        const h = document.elementFromPoint(e.clientX + dx, e.clientY + dy); t = h && h.closest && h.closest('.pt'); if (t) break; }
+      if (t) { tapHit = 0; t.dispatchEvent(new MouseEvent('click', {bubbles: true})); tapHit = Date.now(); dbg('opened by release, locked=' + locked); } }
     down = null; };
   addEventListener('pointerup', up, true); addEventListener('pointercancel', e => { P2.delete(e.pointerId); pinch = null; down = null; }, true);
-  mapEl.addEventListener('click', e => { if (tapHit) { tapHit = false; e.stopPropagation(); } }, true);
+  // the browser's own click that follows is then ignored, so it can't close or reopen anything
+  mapEl.addEventListener('click', e => { if (tapHit && Date.now() - tapHit < 700) { e.stopPropagation(); e.preventDefault(); } tapHit = 0; }, true);
 
   document.getElementById('map').addEventListener('dragstart', e => e.preventDefault()); document.addEventListener('selectstart', e => { if (!e.target.closest || !e.target.closest('#card')) e.preventDefault(); });
   // zoom limits: allow zooming out past the whole map (blank border round it), keep the map centred when it is smaller than the frame
