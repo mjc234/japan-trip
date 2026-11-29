@@ -442,6 +442,11 @@ if (EMB) {
       .observe(document.getElementById('ov'), {childList: true, subtree: true});
   }
 
+  // arrow keys, Page Up/Down and space move through the pages even when the map has the focus
+  addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,select,textarea')) return;
+    if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home'].includes(e.key)) return;
+    try { if (parent !== window && parent.KEYNAV) { e.preventDefault(); if (!e.repeat) parent.KEYNAV(e.key); } } catch (x) {} });
+
   // clicks on stop pins and streets open their card too (they only had hover before)
   document.getElementById('ov').addEventListener('click', e => { const t = e.target.closest('.pt'); if (!t) return; locked = false; t.dispatchEvent(new MouseEvent('mouseenter')); locked = true; });
   // touch: one finger drags (handled by the page), two fingers pinch-zoom; a tap near a dot counts as a tap on it
@@ -515,6 +520,7 @@ if (EMB) {
   // first view: the day's stops, its walk line and the station, with room round them for context
   // a page can ask the map to start on just its own stops (one map shared by several parts of the trip)
   try { const m = location.hash.match(/[&#]f=([^&]*)/); if (m) window.FOCUSN = JSON.parse(decodeURIComponent(m[1])); } catch (e) {}
+  try { const m = location.hash.match(/[&#]r=([-0-9.,]+)/); if (m) window.RVIEW = m[1].split(',').map(Number); } catch (e) {}
   const focusView = () => { const F = window.FOCUSN; if (!F || !F.length) return false;
     const q = (D.plan || []).filter(p => F.includes(p.name)).map(p => [p.x, p.y]); if (!q.length) return false;
     const x0 = Math.min(...q.map(p => p[0])), x1 = Math.max(...q.map(p => p[0])), y0 = Math.min(...q.map(p => p[1])), y1 = Math.max(...q.map(p => p[1]));
@@ -522,8 +528,8 @@ if (EMB) {
     const X0 = Math.min(...q.map(p => p[0])), X1 = Math.max(...q.map(p => p[0])), Y0 = Math.min(...q.map(p => p[1])), Y1 = Math.max(...q.map(p => p[1]));
     const w = Math.max(X1 - X0 + 200, 700), h = Math.max(Y1 - Y0 + 200, 700), cx = (X0 + X1) / 2, cy = (Y0 + Y1) / 2;
     zoomTo([cx - w * 0.6, cy - h * 0.6, cx + w * 0.6, cy + h * 0.6], 40); return true; };
-  window.SETFOCUS = names => { window.FOCUSN = names; startView(); };
-  const startView = () => { if (focusView()) return; const v = CFG.view;
+  window.SETFOCUS = (names, rv) => { window.FOCUSN = names; if (rv !== undefined) window.RVIEW = rv; startView(); };
+  const startView = () => { if (window.RVIEW && window.RVIEW.length === 4 && VW >= 600) { zoomTo(window.RVIEW, 0); return; } if (focusView()) return; const v = CFG.view;
     const q = (D.plan || []).filter(p => !p.opt && (!v || (p.x >= v[0] && p.x <= v[2] && p.y >= v[1] && p.y <= v[3]))).map(p => [p.x, p.y]);
     STN.forEach(p => { q.push(p); q.push([p[0] + 200, p[1]]); });
     // also keep the hotel and the highlighted streets in the first view (streets only inside the day's own area, if it has one)
