@@ -400,9 +400,9 @@ if (EMB) {
   card.addEventListener('pointerdown', e => e.stopPropagation()); card.addEventListener('wheel', e => e.stopPropagation());
   card.addEventListener('click', e => e.stopPropagation());
   // on the PC the card opens on the side away from what was clicked; if the place would still sit under it, the map slides it clear
-  let wasOn = false, lastPt = null;
+  var wasOn = false, lastPt = null;
   document.getElementById('map').addEventListener('pointerdown', e => { const r = document.getElementById('map').getBoundingClientRect(); lastPt = {x: e.clientX - r.left, y: e.clientY - r.top}; }, true);
-  function placeCard() {
+  const placeCard = () => {
     if (!lastPt || VW < 600) return; const right = lastPt.x < VW / 2;
     card.style.left = right ? 'auto' : '72px'; card.style.right = right ? '18px' : 'auto';
     const cw = 390, gap = 40, x0 = right ? VW - 18 - cw : 72, x1 = x0 + cw;
@@ -411,7 +411,7 @@ if (EMB) {
       const t0 = tx, t1 = tx + dx, st = performance.now();
       const step = n => { const k = Math.min(1, (n - st) / 280), q = 1 - Math.pow(1 - k, 3); tx = t0 + (t1 - t0) * q; apply(); if (k < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step); lastPt.x = want; }
-  }
+  };
   // on a phone the page shows the card as a full sheet over everything; otherwise it sits over the map
   let shown = '';
   const sheet = () => { try { return parent !== window && parent.MOB && parent.SHOWCARD ? parent : null; } catch (e) { return null; } };
