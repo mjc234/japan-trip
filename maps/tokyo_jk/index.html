@@ -382,8 +382,8 @@ addEventListener('wheel', e => { let P; try { P = parent; } catch (x) { return; 
   if (!P || P === window || !P.SCROLLMODE || e.ctrlKey) return;
   if (e.target.closest && e.target.closest('#card')) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  acc += e.deltaY; clearTimeout(t); t = setTimeout(() => acc = 0, 200);
-  if (Math.abs(acc) > 50) { P.SCROLLSTEP(acc); acc = 0; } }, {capture: true, passive: false}); })();
+  // every event goes straight to the page, which tells a fresh swipe from the trackpad's fading momentum
+  P.SCROLLSTEP(e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY); }, {capture: true, passive: false}); })();
 </script><script>
 if (EMB) {
   const card = document.createElement('div'); card.id = 'card';
