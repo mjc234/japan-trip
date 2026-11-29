@@ -417,6 +417,26 @@ if (EMB) {
     else if (!on && shown) { shown = ''; pp.HIDECARD(); } }, 80);
   addEventListener('resize', () => { const fresh = VW < 60 || VH < 60 || !window.VIEWED; const cx = (VW / 2 - tx) / s, cy = (VH / 2 - ty) / s; VW = innerWidth; VH = innerHeight; if (fresh) { if (VW > 60 && VH > 60) { startView(); window.VIEWED = true; } return; } tx = VW / 2 - cx * s; ty = VH / 2 - cy * s; apply(); });
 
+  // Safari drops the text halo order while the map is dragged (labels turn into white blobs), so there each halo
+  // becomes its own copy drawn underneath the label, kept in step with it
+  if (/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent)) {
+    const SYNC = ['x', 'y', 'dx', 'dy', 'transform', 'font-size', 'display', 'opacity', 'visibility', 'style', 'class', 'stroke-width', 'text-anchor', 'letter-spacing'];
+    const halo = t => {
+      if (t._h || t.getAttribute('paint-order') !== 'stroke') return;
+      const sc = t.getAttribute('stroke'); if (!sc || sc === 'none') return;
+      const h = t.cloneNode(true); h.setAttribute('fill', sc); h.setAttribute('stroke-linejoin', 'round'); h.removeAttribute('paint-order'); h.removeAttribute('id');
+      t.parentNode.insertBefore(h, t); t.setAttribute('stroke', 'none'); t.removeAttribute('paint-order'); t._h = h;
+      new MutationObserver(() => { if (!t.isConnected) { h.remove(); return; }
+        SYNC.forEach(a => { const v = t.getAttribute(a); if (v === null) h.removeAttribute(a); else if (h.getAttribute(a) !== v) h.setAttribute(a, v); });
+        if (h.textContent !== t.textContent) h.textContent = t.textContent;
+        if (t.previousSibling !== h && t.parentNode) t.parentNode.insertBefore(h, t);
+      }).observe(t, {attributes: true, childList: true, characterData: true, subtree: true});
+    };
+    const sweep = () => document.querySelectorAll('#ov text[paint-order="stroke"]').forEach(halo);
+    sweep(); new MutationObserver(ms => { if (ms.some(m => m.addedNodes.length)) sweep(); for (const m of ms) m.removedNodes.forEach(n => { if (n._h) n._h.remove(); if (n.querySelectorAll) n.querySelectorAll('text').forEach(x => x._h && x._h.remove()); }); })
+      .observe(document.getElementById('ov'), {childList: true, subtree: true});
+  }
+
   // clicks on stop pins and streets open their card too (they only had hover before)
   document.getElementById('ov').addEventListener('click', e => { const t = e.target.closest('.pt'); if (!t) return; locked = false; t.dispatchEvent(new MouseEvent('mouseenter')); locked = true; });
   // touch: one finger drags (handled by the page), two fingers pinch-zoom; a tap near a dot counts as a tap on it
