@@ -2,79 +2,59 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Peanut card</title><link rel="manifest" href="allergy-manifest.json"><link rel="apple-touch-icon" href="allergy180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Peanut card">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#B3261E">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#F6F3EC">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:#B3261E;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Noto Sans JP',sans-serif;-webkit-text-size-adjust:100%}
-.top{padding:calc(env(safe-area-inset-top) + 22px) 58px 22px;color:#fff;text-align:center}
-.top .i{font-size:15px;letter-spacing:.12em;opacity:.85}
-.top h1{font-size:clamp(28px,8vw,50px);line-height:1.2;margin:8px 0 4px;font-weight:800}
-.top .e{font-size:15px;color:#FFE3E0}
-.card{background:#fff;border-radius:22px 22px 0 0;padding:26px 22px calc(env(safe-area-inset-bottom) + 30px);min-height:70vh}
-.ln{padding:14px 0;border-bottom:1px solid #EEE}
-.ln .j{font-size:clamp(23px,6.6vw,38px);line-height:1.45;font-weight:700;color:#1A1A1A}
-.ln:nth-child(3) .j{color:#B3261E}
-.e{font-size:14px;line-height:1.4;color:#777;margin-top:4px;font-family:-apple-system,Helvetica,Arial,sans-serif}
-.all{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:22px 0 8px;padding:14px;border-radius:14px;border:0;background:#B3261E;color:#fff;font:700 17px -apple-system,Helvetica,sans-serif}
-.all svg{width:24px;height:24px}
-h2{font:600 12px -apple-system,Helvetica,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#999;margin:26px 0 6px}
-.q{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #EEE}.q>div{flex:1}
-.q .j{font-size:21px;line-height:1.4;font-weight:600;color:#1A1A1A}
-.spk{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:24px;border:2px solid #B3261E;background:#fff;color:#B3261E;padding:0;touch-action:manipulation;-webkit-appearance:none;appearance:none;cursor:pointer}
-.spk svg{width:26px;height:26px;pointer-events:none}.spk.playing,.all.playing{background:#1A1A1A;border-color:#1A1A1A;color:#fff}
-.spk.all{width:100%;height:auto;border-radius:14px;background:#B3261E;color:#fff;border:0;padding:16px}.spk.all svg{width:24px;height:24px}.spk.all.playing{background:#1A1A1A}
-.j{line-break:strict;word-break:normal}
-.plus{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;width:44px;height:44px;border-radius:22px;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:5;-webkit-appearance:none;appearance:none;touch-action:manipulation}
-.plus span,.cross span{position:absolute;left:50%;top:50%;background:#D21F1F;border-radius:2px;transform:translate(-50%,-50%)}
-.plus span:first-child{width:22px;height:6px}.plus span:last-child{width:6px;height:22px}
+html,body{background:#F6F3EC;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Noto Sans JP',sans-serif;-webkit-text-size-adjust:100%;color:#2B3A36}
 body{position:relative}
-#amb{position:fixed;inset:0;background:#fff;z-index:20;display:none;overflow-y:auto}#amb.open{display:block}
-#amb .x{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:14px;width:46px;height:46px;border-radius:23px;border:0;background:#EEE;font:400 30px/46px -apple-system,sans-serif;color:#333;-webkit-appearance:none;appearance:none}
-.ab{padding:calc(env(safe-area-inset-top) + 70px) 24px 40px;text-align:center}
-.cross{position:relative;width:110px;height:110px;margin:0 auto 26px}.cross span:first-child{width:110px;height:34px}.cross span:last-child{width:34px;height:110px}
-.aj{font-size:clamp(36px,11vw,64px);line-height:1.3;font-weight:800;color:#D21F1F;line-break:strict}
-.ae{font:600 20px -apple-system,Helvetica,sans-serif;color:#333;margin-top:12px}
-.an{font:17px -apple-system,Helvetica,sans-serif;color:#555;margin-top:18px}.an b{font-size:26px;color:#D21F1F}
-.spk.aspk{width:100%;height:auto;border-radius:14px;padding:16px;margin-top:28px;gap:10px;background:#D21F1F;color:#fff;border:0;font:700 17px -apple-system,Helvetica,sans-serif}.spk.aspk svg{width:24px;height:24px}.spk.aspk.playing{background:#1A1A1A}
-.call{display:block;margin-top:12px;padding:15px;border-radius:14px;border:2px solid #D21F1F;color:#D21F1F;font:700 17px -apple-system,Helvetica,sans-serif;text-decoration:none}
-.ft{margin-top:26px;font:13px -apple-system,Helvetica,sans-serif;color:#999;text-align:center}.ft a{color:#999}
+.top{padding:calc(env(safe-area-inset-top) + 26px) 64px 8px;text-align:center}
+.nut{width:64px;height:64px;border-radius:32px;background:#E3EEE7;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:34px}
+.top .i{font-size:15px;color:#6E9A8B;letter-spacing:.06em}
+.top h1{font-size:clamp(28px,8vw,46px);line-height:1.25;margin:6px 0 4px;font-weight:700;color:#2F5D50}
+.top .e{font:15px -apple-system,Helvetica,sans-serif;color:#7C8B86}
+.card{background:#fff;border-radius:24px;margin:16px 14px calc(env(safe-area-inset-bottom) + 18px);padding:8px 20px 22px;box-shadow:0 2px 14px rgba(47,93,80,.08)}
+.ln{padding:16px 0;border-bottom:1px solid #EEF1EE}
+.ln .j{font-size:clamp(22px,6.3vw,36px);line-height:1.45;font-weight:700;color:#2B3A36;line-break:strict}
+.ln:nth-child(3) .j{color:#2F7A63}
+.e{font:14px/1.4 -apple-system,Helvetica,sans-serif;color:#8A9692;margin-top:4px}
+.spk{display:inline-flex;align-items:center;justify-content:center;border:0;padding:0;touch-action:manipulation;-webkit-appearance:none;appearance:none;cursor:pointer}
+.spk svg{pointer-events:none}
+.spk.all{width:100%;gap:10px;margin-top:20px;padding:16px;border-radius:16px;background:#2F5D50;color:#fff;font:600 17px -apple-system,Helvetica,sans-serif}
+.spk.all svg{width:24px;height:24px}.spk.playing{background:#6E9A8B!important}
+.plus{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:14px;width:40px;height:40px;border-radius:20px;border:1.5px solid #C9D8D1;background:#fff;-webkit-appearance:none;appearance:none;touch-action:manipulation}
+.plus span,.cross span{position:absolute;left:50%;top:50%;background:#6E9A8B;border-radius:2px;transform:translate(-50%,-50%);pointer-events:none}
+.plus span:first-child{width:16px;height:4px}.plus span:last-child{width:4px;height:16px}
+#amb{position:fixed;inset:0;background:#F6F3EC;z-index:20;display:none;overflow-y:auto}#amb.open{display:block}
+#amb .x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:44px;height:44px;border-radius:22px;border:0;background:#E3EEE7;font:400 28px/44px -apple-system,sans-serif;color:#2F5D50;-webkit-appearance:none;appearance:none}
+.ab{padding:calc(env(safe-area-inset-top) + 76px) 24px 40px;text-align:center}
+.cross{position:relative;width:84px;height:84px;margin:0 auto 24px;border-radius:42px;background:#E3EEE7}.cross span:first-child{width:42px;height:12px;background:#2F5D50}.cross span:last-child{width:12px;height:42px;background:#2F5D50}
+.aj{font-size:clamp(34px,10vw,58px);line-height:1.3;font-weight:700;color:#2F5D50;line-break:strict}
+.ae{font:600 19px -apple-system,Helvetica,sans-serif;color:#2B3A36;margin-top:12px}
+.an{font:17px -apple-system,Helvetica,sans-serif;color:#7C8B86;margin-top:16px}.an b{font-size:24px;color:#2F5D50}
+.spk.aspk{width:100%;gap:10px;margin-top:28px;padding:16px;border-radius:16px;background:#2F5D50;color:#fff;font:600 17px -apple-system,Helvetica,sans-serif}.spk.aspk svg{width:24px;height:24px}
+.call{display:block;margin-top:12px;padding:15px;border-radius:16px;border:1.5px solid #2F5D50;color:#2F5D50;font:600 17px -apple-system,Helvetica,sans-serif;text-decoration:none}
+.ft{margin-top:22px;font:13px -apple-system,Helvetica,sans-serif;color:#9AA6A2;text-align:center}.ft a{color:#9AA6A2}
 </style></head><body>
 <button class="plus" type="button" aria-label="Emergency: call an ambulance" onclick="AMB(true)"><span></span><span></span></button>
-<div class="top"><p class="i">アレルギーのお知らせ</p><h1>ピーナッツ<br>アレルギー</h1><p class="e">Peanut allergy · peanuts only</p></div>
+<div class="top"><div class="nut">🥜</div><p class="i">お願い</p><h1>ピーナッツ<br>アレルギー</h1><p class="e">Peanut allergy · peanuts only</p></div>
 <div class="card"><div class="ln"><p class="j">すみません。娘はピーナッツ（落花生）アレルギーです。</p><p class="e">Excuse me. Our daughter has a peanut allergy.</p></div><div class="ln"><p class="j">ピーナッツとピーナッツオイル（落花生油）は使わないでいただけますか。</p><p class="e">Could you please not use peanuts or peanut (groundnut) oil?</p></div><div class="ln"><p class="j">ほかのナッツは大丈夫です。</p><p class="e">Other nuts are fine.</p></div><div class="ln"><p class="j">ありがとうございます。</p><p class="e">Thank you very much.</p></div>
 <button class="all spk" type="button" data-say="すみません。むすめは ぴーなっつ、らっかせいの あれるぎーです。、ぴーなっつと ぴーなっつおいる、らっかせいゆは つかわないで いただけますか。、ほかの なっつは だいじょうぶです。、ありがとうございます。" data-a="3522c35338" onclick="SAYNOW(this, event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Read it out in Japanese</span></button>
 <p class="ft"><a href="index.html">Trip guide</a></p></div>
 <div id="amb" role="dialog" aria-label="Call an ambulance"><button class="x" type="button" aria-label="Close" onclick="AMB(false)">×</button>
-<div class="ab"><div class="cross"><span></span><span></span></div><p class="aj">救急車を呼んでください！</p><p class="ae">Please call an ambulance!</p>
+<div class="ab"><div class="cross"><span></span><span></span></div><p class="aj">救急車を呼んでください。</p><p class="ae">Please call an ambulance.</p>
 <p class="an">Ambulance in Japan: <b>119</b></p>
 <button class="spk aspk" id="ambsay" type="button" data-say="すみません、きゅうきゅうしゃを よんでください！" data-a="ef3e947ea7" onclick="SAYNOW(this, event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Say it again</span></button>
 <a class="call" href="tel:119">Call 119</a></div></div>
-<script>{ const AU = new Audio(); let on = null, jv = null;
-  const pick = () => { try { jv = speechSynthesis.getVoices().find(v => /^ja/i.test(v.lang)) || null; } catch (e) {} };
-  if ('speechSynthesis' in window) { pick(); try { speechSynthesis.addEventListener('voiceschanged', pick); } catch (e) {} }
-  const done = () => { if (on) on.classList.remove('playing'); on = null; AU._live = false; };
-  AU.onended = done; AU.onerror = () => { if (AU._live) done(); };
+<script>{ const AU = new Audio(); let on = null;
+  const done = () => { if (on) on.classList.remove('playing'); on = null; };
+  AU.onended = AU.onerror = done;
+  const speak = b => { if (!('speechSynthesis' in window)) return; try { if (speechSynthesis.speaking) speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(b.dataset.say); u.lang = 'ja-JP'; u.rate = 0.85;
+      b.classList.add('playing'); u.onend = u.onerror = () => b.classList.remove('playing'); speechSynthesis.speak(u); } catch (x) { b.classList.remove('playing'); } };
   window.SAYNOW = (b, e) => { if (e) { e.stopPropagation(); e.preventDefault(); }
-    const k = b.dataset.a, ss = 'speechSynthesis' in window ? speechSynthesis : null;
-    done(); try { AU.pause(); } catch (x) {}
-    // start the recording silently inside the tap, so the iPhone still lets it play if it is needed a moment later
-    if (k) { AU.src = 'say/' + k + '.mp3'; AU.muted = true; const p = AU.play(); if (p && p.then) p.then(() => { if (!AU._live) AU.pause(); }).catch(() => {}); }
-    let fell = false, started = false;
-    const rec = () => { if (fell) return; fell = true; b.classList.remove('playing'); if (!k) return;
-      try { ss && ss.cancel(); } catch (x) {}
-      AU._live = true; AU.muted = false; try { AU.currentTime = 0; } catch (x) {} on = b; b.classList.add('playing');
-      const p = AU.play(); if (p && p.catch) p.catch(done); };
-    if (!ss) { rec(); return; }
-    pick(); const vs = ss.getVoices();
-    if (vs.length && !jv) { rec(); return; }   // this device has no Japanese voice
-    try { if (ss.speaking || ss.pending) ss.cancel();
-      const u = new SpeechSynthesisUtterance(b.dataset.say); u.lang = 'ja-JP'; if (jv) u.voice = jv; u.rate = 0.85;
-      u.onstart = () => { started = true; };
-      u.onend = () => { if (!fell) b.classList.remove('playing'); if (!started) rec(); };
-      u.onerror = () => { if (!started) rec(); else b.classList.remove('playing'); };
-      b.classList.add('playing'); ss.speak(u);
-    } catch (x) { rec(); return; }
-    setTimeout(() => { if (!started) rec(); }, 1500); }; }
+    const k = b.dataset.a; if (!k) { speak(b); return; }
+    done(); try { AU.pause(); } catch (x) {} AU.src = 'say/' + k + '.mp3'; on = b; b.classList.add('playing');
+    const p = AU.play(); if (p && p.catch) p.catch(() => { done(); speak(b); }); }; }
 window.AMB = on => { document.getElementById('amb').classList.toggle('open', on); if (on) SAYNOW(document.getElementById('ambsay')); };
 try { let wl = null; const keep = () => { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(w => wl = w).catch(() => {}); };
   keep(); document.addEventListener('visibilitychange', keep); } catch (e) {}</script>
