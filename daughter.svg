@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">
+ <defs><clipPath id="c"><circle cx="100" cy="100" r="100"/></clipPath>
+  <linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5536"/><stop offset=".45" stop-color="#A8804F"/><stop offset="1" stop-color="#D9B67F"/></linearGradient></defs>
+ <g clip-path="url(#c)">
+  <rect width="200" height="200" fill="#E3EEE7"/>
+  <!-- hair behind, wavy ends -->
+  <path d="M60 72 C56 40 78 22 100 22 C124 22 146 40 141 72 C148 104 150 128 160 156 C168 176 158 186 166 200 L34 200 C42 186 32 176 40 156 C50 128 52 104 60 72 Z" fill="url(#h)"/>
+  <!-- shoulders and arms -->
+  <path d="M38 200 C40 168 58 152 80 148 L120 148 C142 152 160 168 162 200 Z" fill="#EFC3A0"/>
+  <!-- navy sleeveless top -->
+  <path d="M64 200 C64 176 68 160 78 152 C88 160 112 160 122 152 C132 160 136 176 136 200 Z" fill="#26324A"/>
+  <path d="M84 150 C90 156 110 156 116 150" stroke="#26324A" stroke-width="6" fill="none"/>
+  <!-- neck -->
+  <path d="M89 112 L89 146 C95 152 105 152 111 146 L111 112 Z" fill="#E7B794"/>
+  <!-- face -->
+  <ellipse cx="100" cy="86" rx="29" ry="35" fill="#F2C9A8"/>
+  <!-- hair front: centre parting, wavy lengths over both shoulders -->
+  <path d="M100 28 C82 28 68 40 66 62 C64 84 70 104 64 126 C58 146 66 158 58 176 C54 186 60 194 66 200 C74 190 70 180 76 168 C82 152 74 136 78 118 C82 96 74 74 82 56 C88 44 96 38 100 34 Z" fill="url(#h)"/>
+  <path d="M100 28 C118 28 133 40 135 62 C137 84 131 104 137 126 C143 146 135 158 143 176 C147 186 141 194 135 200 C127 190 131 180 125 168 C119 152 127 136 123 118 C119 96 127 74 119 56 C113 44 104 38 100 34 Z" fill="url(#h)"/>
+  <path d="M100 29 L100 38" stroke="#6A472C" stroke-width="1.6"/>
+  <path d="M78 80 C80 104 72 124 76 146 C79 160 72 172 70 182" stroke="#E8CF9C" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/>
+  <path d="M123 80 C121 104 129 124 125 146 C122 160 129 172 131 182" stroke="#E8CF9C" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/>
+  <!-- hair clip -->
+  <rect x="117" y="44" width="5" height="16" rx="2" fill="#2B2B33" transform="rotate(-20 119 52)"/>
+  <!-- eyes, brows, nose, smile, cheeks -->
+  <path d="M84 82 Q89 78 94 82" stroke="#5A3E2B" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M106 82 Q111 78 116 82" stroke="#5A3E2B" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M84 73 Q89 70 94 72" stroke="#8A6040" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M106 72 Q111 70 116 73" stroke="#8A6040" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M100 86 Q98 94 101 96" stroke="#D49C7A" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <path d="M90 104 Q100 112 110 104" stroke="#B5594F" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <ellipse cx="84" cy="96" rx="6" ry="3.5" fill="#F0A99A" opacity=".55"/>
+  <ellipse cx="116" cy="96" rx="6" ry="3.5" fill="#F0A99A" opacity=".55"/>
+ </g>
+</svg>
