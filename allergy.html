@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Peanut card</title><link rel="manifest" href="allergy-manifest.json"><link rel="apple-touch-icon" href="allergy180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Peanut card">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#B3261E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#B3261E;font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Noto Sans JP',sans-serif;-webkit-text-size-adjust:100%}
+.top{padding:calc(env(safe-area-inset-top) + 22px) 22px 22px;color:#fff;text-align:center}
+.top .i{font-size:15px;letter-spacing:.12em;opacity:.85}
+.top h1{font-size:clamp(30px,9vw,54px);line-height:1.2;margin:8px 0 4px;font-weight:800}
+.top .e{font-size:15px;color:#FFE3E0}
+.card{background:#fff;border-radius:22px 22px 0 0;padding:26px 22px calc(env(safe-area-inset-bottom) + 30px);min-height:70vh}
+.ln{padding:14px 0;border-bottom:1px solid #EEE}
+.ln .j{font-size:clamp(23px,6.6vw,38px);line-height:1.45;font-weight:700;color:#1A1A1A}
+.ln:nth-child(4) .j{color:#B3261E}
+.e{font-size:14px;line-height:1.4;color:#777;margin-top:4px;font-family:-apple-system,Helvetica,Arial,sans-serif}
+.all{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:22px 0 8px;padding:14px;border-radius:14px;border:0;background:#B3261E;color:#fff;font:700 17px -apple-system,Helvetica,sans-serif}
+.all svg{width:24px;height:24px}
+h2{font:600 12px -apple-system,Helvetica,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#999;margin:26px 0 6px}
+.q{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #EEE}.q>div{flex:1}
+.q .j{font-size:21px;line-height:1.4;font-weight:600;color:#1A1A1A}
+.spk{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:24px;border:2px solid #B3261E;background:#fff;color:#B3261E;padding:0;touch-action:manipulation;-webkit-appearance:none;appearance:none;cursor:pointer}
+.spk svg{width:26px;height:26px;pointer-events:none}.spk.playing,.all.playing{background:#1A1A1A;border-color:#1A1A1A;color:#fff}
+.spk.all{width:100%;height:auto;border-radius:14px;background:#B3261E;color:#fff;border:0;padding:16px}.spk.all svg{width:24px;height:24px}.spk.all.playing{background:#1A1A1A}
+.j{line-break:strict;word-break:normal}
+.ft{margin-top:26px;font:13px -apple-system,Helvetica,sans-serif;color:#999;text-align:center}.ft a{color:#999}
+</style></head><body>
+<div class="top"><p class="i">アレルギーのお知らせ</p><h1>ピーナッツ（落花生）アレルギー</h1><p class="e">Peanut allergy · peanuts only, other nuts are fine</p></div>
+<div class="card"><div class="ln"><p class="j">すみません、ひとつお願いがあります。</p><p class="e">Excuse me, may we ask a small favour?</p></div><div class="ln"><p class="j">娘はピーナッツ（落花生）のアレルギーがあります。</p><p class="e">Our daughter is allergic to peanuts.</p></div><div class="ln"><p class="j">お手数をおかけしますが、ピーナッツ、ピーナッツオイル、ピーナッツバター、ピーナッツを使ったソースやたれが入っていないお料理を教えていただけますか。</p><p class="e">Sorry for the trouble, but could you tell us which dishes have no peanuts, peanut oil, peanut butter, or sauces made with peanuts?</p></div><div class="ln"><p class="j">アレルギーはピーナッツだけですので、ほかのナッツ（アーモンドやくるみなど）は大丈夫です。</p><p class="e">It is only peanuts, so other nuts (almonds, walnuts and so on) are fine.</p></div><div class="ln"><p class="j">ご親切にありがとうございます。よろしくお願いします。</p><p class="e">Thank you so much for your kindness.</p></div>
+<button class="all spk" type="button" data-say="すみません、ひとつ おねがいが あります。、むすめは ぴーなっつ、らっかせいの あれるぎーが あります。、おてすうを おかけしますが、ぴーなっつ、ぴーなっつおいる、ぴーなっつばたー、ぴーなっつを つかった そーすや たれが はいっていない おりょうりを おしえて いただけますか。、あれるぎーは ぴーなっつ だけですので、ほかの なっつ、あーもんどや くるみなどは だいじょうぶです。、ごしんせつに ありがとうございます。よろしく おねがいします。" data-a="019a27fe7b" onclick="SAYNOW(this, event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Read it out in Japanese</span></button>
+<h2>Quick questions</h2><div class="q"><div><p class="j">このお料理にピーナッツは入っていますか？</p><p class="e">Does this dish have peanuts in it?</p></div><button class="spk" type="button" data-say="この おりょうりに ぴーなっつは はいっていますか" data-a="36633a236e" onclick="SAYNOW(this, event)" aria-label="Hear it in Japanese"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div><div class="q"><div><p class="j">ピーナッツが入っていないお料理はどれですか？</p><p class="e">Which dishes have no peanuts?</p></div><button class="spk" type="button" data-say="ぴーなっつが はいっていない おりょうりは どれですか" data-a="7aaeab7cbc" onclick="SAYNOW(this, event)" aria-label="Hear it in Japanese"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div><div class="q"><div><p class="j">ピーナッツ抜きにしていただけますか？</p><p class="e">Could you make it without peanuts, please?</p></div><button class="spk" type="button" data-say="ぴーなっつ ぬきに して いただけますか" data-a="4a3417986f" onclick="SAYNOW(this, event)" aria-label="Hear it in Japanese"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div><div class="q"><div><p class="j">救急車を呼んでください。</p><p class="e">Please call an ambulance. (Ambulance in Japan: 119)</p></div><button class="spk" type="button" data-say="きゅうきゅうしゃを よんでください" data-a="a83be80bd7" onclick="SAYNOW(this, event)" aria-label="Hear it in Japanese"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div>
+<p class="ft">Tap a speaker to hear it in Japanese. <a href="index.html">Trip guide</a></p></div>
+<script>{ const AU = new Audio(); let on = null, jv = null;
+  const pick = () => { try { jv = speechSynthesis.getVoices().find(v => /^ja/i.test(v.lang)) || null; } catch (e) {} };
+  if ('speechSynthesis' in window) { pick(); try { speechSynthesis.addEventListener('voiceschanged', pick); } catch (e) {} }
+  const done = () => { if (on) on.classList.remove('playing'); on = null; AU._live = false; };
+  AU.onended = done; AU.onerror = () => { if (AU._live) done(); };
+  window.SAYNOW = (b, e) => { if (e) { e.stopPropagation(); e.preventDefault(); }
+    const k = b.dataset.a, ss = 'speechSynthesis' in window ? speechSynthesis : null;
+    done(); try { AU.pause(); } catch (x) {}
+    // start the recording silently inside the tap, so the iPhone still lets it play if it is needed a moment later
+    if (k) { AU.src = 'say/' + k + '.mp3'; AU.muted = true; const p = AU.play(); if (p && p.then) p.then(() => { if (!AU._live) AU.pause(); }).catch(() => {}); }
+    let fell = false, started = false;
+    const rec = () => { if (fell) return; fell = true; b.classList.remove('playing'); if (!k) return;
+      try { ss && ss.cancel(); } catch (x) {}
+      AU._live = true; AU.muted = false; try { AU.currentTime = 0; } catch (x) {} on = b; b.classList.add('playing');
+      const p = AU.play(); if (p && p.catch) p.catch(done); };
+    if (!ss) { rec(); return; }
+    pick(); const vs = ss.getVoices();
+    if (vs.length && !jv) { rec(); return; }   // this device has no Japanese voice
+    try { if (ss.speaking || ss.pending) ss.cancel();
+      const u = new SpeechSynthesisUtterance(b.dataset.say); u.lang = 'ja-JP'; if (jv) u.voice = jv; u.rate = 0.85;
+      u.onstart = () => { started = true; };
+      u.onend = () => { if (!fell) b.classList.remove('playing'); if (!started) rec(); };
+      u.onerror = () => { if (!started) rec(); else b.classList.remove('playing'); };
+      b.classList.add('playing'); ss.speak(u);
+    } catch (x) { rec(); return; }
+    setTimeout(() => { if (!started) rec(); }, 1500); }; }
+try { let wl = null; const keep = () => { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(w => wl = w).catch(() => {}); };
+  keep(); document.addEventListener('visibilitychange', keep); } catch (e) {}</script>
+</body></html>
