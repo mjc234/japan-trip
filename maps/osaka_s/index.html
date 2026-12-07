@@ -76,18 +76,36 @@ svg .pt{cursor:pointer}
 #info.drop{outline:3px dashed #7A6248;outline-offset:8px;border-radius:6px}
 .lk button{font:600 14px Montserrat;color:#23303F;border:1.5px dashed #CFC7BB;border-radius:18px;padding:6px 14px;background:#fff;cursor:pointer}
 .busy{font:500 13px Montserrat;color:#7A6248;margin-left:6px;align-self:center}
-</style><script>window.JA={"Tsūtenkaku": "つうてんかく", "#tsutenkaku": "つうてんかく", "@Namba": "なんばえき", "@Dōbutsuen-mae": "どうぶつえんまええき", "H": "ほてる ざ ふらっぐ しんさいばし"};window.JAK={"つうてんかく": "8fab9955b1", "なんばえき": "ff79b44bb4", "どうぶつえんまええき": "4118829fc3", "ほてる ざ ふらっぐ しんさいばし": "6db9634d69"};</script><style>.spk{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:23px;border:2px solid #B59F86;background:#fff;color:#23303F;cursor:pointer;padding:0;margin-left:16px;vertical-align:middle;position:relative;top:-4px}
+</style><script>window.JA={"Tsūtenkaku": "つうてんかく", "#tsutenkaku": "つうてんかく", "@Namba": "なんばえき", "@Dōbutsuen-mae": "どうぶつえんまええき", "~Den Den Town": "でんでん たうん", "~Jan Jan Yokochō": "じゃんじゃん よこちょう", "H": "ほてる ざ ふらっぐ しんさいばし"};window.JAK={"つうてんかく": "8fab9955b1", "なんばえき": "ff79b44bb4", "どうぶつえんまええき": "4118829fc3", "でんでん たうん": "cc29eb7279", "じゃんじゃん よこちょう": "8f63216768", "ほてる ざ ふらっぐ しんさいばし": "6db9634d69"};</script><style>.spk{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:23px;border:2px solid #B59F86;background:#fff;color:#23303F;cursor:pointer;padding:0;margin-left:16px;vertical-align:middle;position:relative;top:-4px}
 .spk svg{width:26px;height:26px;pointer-events:none}.spk{touch-action:manipulation;-webkit-appearance:none;appearance:none}.spk:hover{background:#B59F86;color:#fff}.spk.playing{background:#23303F;color:#fff;border-color:#23303F}</style>
 <script>(function(){ const SV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 window.SAYB = t => t ? '<button class="spk" data-say="' + String(t).replace(/"/g, '&quot;') + '"' + (window.JAK && JAK[t] ? ' data-a="' + JAK[t] + '"' : '') + ' type="button" onclick="SAYNOW(this, event)" title="Hear it in Japanese" aria-label="Hear it in Japanese">' + SV + '</button>' : '';
-let jv = null; const pick = () => { try { jv = speechSynthesis.getVoices().find(v => /^ja/i.test(v.lang)) || null; } catch (e) {} };
-if ('speechSynthesis' in window) { pick(); try { speechSynthesis.onvoiceschanged = pick; } catch (e) {} }
-const sp = b => { if (!('speechSynthesis' in window)) return; try { if (speechSynthesis.speaking) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(b.dataset.say); u.lang = 'ja-JP'; if (jv) u.voice = jv; u.rate = 0.85;
-  b.classList.add('playing'); u.onend = u.onerror = () => b.classList.remove('playing'); speechSynthesis.speak(u); } catch (e) { b.classList.remove('playing'); } };
-const AU = new Audio(); let on = null; const done = () => { if (on) on.classList.remove('playing'); on = null; }; AU.onended = AU.onerror = done;
-window.SAY = b => { const k = b.dataset.a; if (!k) { sp(b); return; } done(); try { AU.pause(); } catch (e) {} AU.src = '../../say/' + k + '.mp3'; on = b; b.classList.add('playing');
-  const pr = AU.play(); if (pr && pr.catch) pr.catch(() => { done(); sp(b); }); };
-window.SAYNOW = (b, e) => { if (e) { e.stopPropagation(); e.preventDefault(); } SAY(b); };
+{ const AU = new Audio(); let on = null, jv = null;
+  const pick = () => { try { jv = speechSynthesis.getVoices().find(v => /^ja/i.test(v.lang)) || null; } catch (e) {} };
+  if ('speechSynthesis' in window) { pick(); try { speechSynthesis.addEventListener('voiceschanged', pick); } catch (e) {} }
+  const done = () => { if (on) on.classList.remove('playing'); on = null; AU._live = false; };
+  AU.onended = done; AU.onerror = () => { if (AU._live) done(); };
+  window.SAYNOW = (b, e) => { if (e) { e.stopPropagation(); e.preventDefault(); }
+    const k = b.dataset.a, ss = 'speechSynthesis' in window ? speechSynthesis : null;
+    done(); try { AU.pause(); } catch (x) {}
+    // start the recording silently inside the tap, so the iPhone still lets it play if it is needed a moment later
+    if (k) { AU.src = '../../say/' + k + '.mp3'; AU.muted = true; const p = AU.play(); if (p && p.then) p.then(() => { if (!AU._live) AU.pause(); }).catch(() => {}); }
+    let fell = false, started = false;
+    const rec = () => { if (fell) return; fell = true; b.classList.remove('playing'); if (!k) return;
+      try { ss && ss.cancel(); } catch (x) {}
+      AU._live = true; AU.muted = false; try { AU.currentTime = 0; } catch (x) {} on = b; b.classList.add('playing');
+      const p = AU.play(); if (p && p.catch) p.catch(done); };
+    if (!ss) { rec(); return; }
+    pick(); const vs = ss.getVoices();
+    if (vs.length && !jv) { rec(); return; }   // this device has no Japanese voice
+    try { if (ss.speaking || ss.pending) ss.cancel();
+      const u = new SpeechSynthesisUtterance(b.dataset.say); u.lang = 'ja-JP'; if (jv) u.voice = jv; u.rate = 0.85;
+      u.onstart = () => { started = true; };
+      u.onend = () => { if (!fell) b.classList.remove('playing'); if (!started) rec(); };
+      u.onerror = () => { if (!started) rec(); else b.classList.remove('playing'); };
+      b.classList.add('playing'); ss.speak(u);
+    } catch (x) { rec(); return; }
+    setTimeout(() => { if (!started) rec(); }, 1500); }; }
 })();</script><script>window.STATIONS=[["Namba", 34.66616, 135.50027, null, null, "Get off here: Osaka Metro Midōsuji line from Umeda (after the JR train from Kobe), 8 minutes.", "Metro station"], ["Dōbutsuen-mae", 34.64879, 135.50455, null, null, "Home: get on the Osaka Metro Midōsuji line here, to Shinsaibashi for the hotel.", "Metro station"]];</script><script>window.CTXPAD=800;</script><script>window.EMB=/embed/.test(location.hash+location.search);if(EMB)document.documentElement.classList.add('emb');</script>
 <style>
 html.emb,html.emb body{background:#F3F0EA;touch-action:pan-x pan-y;overscroll-behavior:none}
@@ -382,7 +400,7 @@ function showStreet(st) { cur = null;
   const n = P.filter(p => p.on === st.name).length;
   const ph = st.ph || [];
   const pics = ph.length ? `<div class="ph">${ph.slice(0, 2).map(f => `<div style="background-image:url('${f[0] === 'plan' ? 'col' : 'photos'}/${f[1]}')"><span>${PL[f[0]]}</span></div>`).join('')}</div>` : '';
-  info.innerHTML = `<div class="tx"><p class="kk" style="color:#7A6248">Street worth walking · ${st.len} m</p><p class="n nn">${esc(st.name)}</p><p class="ds">${esc(st.note)}</p>
+  info.innerHTML = `<div class="tx"><p class="kk" style="color:#7A6248">Street worth walking · ${st.len} m</p><p class="n nn">${esc(st.name)}${SAYB(JA["~" + st.name])}</p><p class="ds">${esc(st.note)}</p>
    ${n ? `<p class="ln"><b>${n}</b> of the picks are on this street.</p>` : ''}${(st.src && st.src.length) ? `<p class="ln">Recommended by ${st.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(', ')}.</p>` : ''}<div class="lk"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(st.name + ', ' + CFG.gq)}" target="_blank" rel="noopener">Google Maps</a>${EBTN(st.la, st.lo, st.name + ", " + CFG.gq)}</div></div>${pics.replace('class="ph"', 'class="ph below"')}`;
 }
 function fit() { if (EMB) return; const k = Math.min(innerWidth / 1920, innerHeight / 1080); const stg = document.getElementById('stage'); stg.style.transform = `translate(${(innerWidth - 1920 * k) / 2}px,${(innerHeight - 1080 * k) / 2}px) scale(${k})`; }
