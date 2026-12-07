@@ -76,14 +76,17 @@ svg .pt{cursor:pointer}
 #info.drop{outline:3px dashed #7A6248;outline-offset:8px;border-radius:6px}
 .lk button{font:600 14px Montserrat;color:#23303F;border:1.5px dashed #CFC7BB;border-radius:18px;padding:6px 14px;background:#fff;cursor:pointer}
 .busy{font:500 13px Montserrat;color:#7A6248;margin-left:6px;align-self:center}
-</style><script>window.JA={"H": "にっこー すたいる なごや"};</script><style>.spk{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:23px;border:2px solid #B59F86;background:#fff;color:#23303F;cursor:pointer;padding:0;margin-left:16px;vertical-align:middle;position:relative;top:-4px}
+</style><script>window.JA={"H": "にっこー すたいる なごや"};window.JAK={"にっこー すたいる なごや": "a26318e535"};</script><style>.spk{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:23px;border:2px solid #B59F86;background:#fff;color:#23303F;cursor:pointer;padding:0;margin-left:16px;vertical-align:middle;position:relative;top:-4px}
 .spk svg{width:26px;height:26px}.spk:hover{background:#B59F86;color:#fff}.spk.playing{background:#23303F;color:#fff;border-color:#23303F}</style>
 <script>(function(){ const SV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
-window.SAYB = t => t ? '<button class="spk" data-say="' + String(t).replace(/"/g, '&quot;') + '" title="Hear it in Japanese" aria-label="Hear it in Japanese">' + SV + '</button>' : '';
+window.SAYB = t => t ? '<button class="spk" data-say="' + String(t).replace(/"/g, '&quot;') + '"' + (window.JAK && JAK[t] ? ' data-a="' + JAK[t] + '"' : '') + ' title="Hear it in Japanese" aria-label="Hear it in Japanese">' + SV + '</button>' : '';
 let jv = null; const pick = () => { try { jv = speechSynthesis.getVoices().find(v => /^ja/i.test(v.lang)) || null; } catch (e) {} };
 if ('speechSynthesis' in window) { pick(); try { speechSynthesis.onvoiceschanged = pick; } catch (e) {} }
-window.SAY = b => { if (!('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(b.dataset.say); u.lang = 'ja-JP'; if (jv) u.voice = jv; u.rate = 0.8;
+const sp = b => { if (!('speechSynthesis' in window)) return; try { if (speechSynthesis.speaking) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(b.dataset.say); u.lang = 'ja-JP'; if (jv) u.voice = jv; u.rate = 0.85;
   b.classList.add('playing'); u.onend = u.onerror = () => b.classList.remove('playing'); speechSynthesis.speak(u); } catch (e) { b.classList.remove('playing'); } };
+const AU = new Audio(); let on = null; const done = () => { if (on) on.classList.remove('playing'); on = null; }; AU.onended = AU.onerror = done;
+window.SAY = b => { const k = b.dataset.a; if (!k) { sp(b); return; } done(); try { AU.pause(); } catch (e) {} AU.src = '../../say/' + k + '.mp3'; on = b; b.classList.add('playing');
+  const pr = AU.play(); if (pr && pr.catch) pr.catch(() => { done(); sp(b); }); };
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.spk'); if (!b) return; e.stopPropagation(); e.preventDefault(); SAY(b); }, true);
 })();</script><script>window.STATIONS=[];</script><script>window.CTXPAD=800;</script><script>window.EMB=/embed/.test(location.hash+location.search);if(EMB)document.documentElement.classList.add('emb');</script>
 <style>
