@@ -435,6 +435,51 @@ refresh(); if (CFG.view) { const [a0, o0, a1, o1] = CFG.view; zoomTo([a0, o0, a1
     ln.style.display = far ? '' : 'none'; ln.setAttribute('x2', x); ln.setAttribute('y2', y - 15); };
   const _ap = apply; apply = function () { _ap.apply(this, arguments); upd(); }; upd();
 })();
+</script><script>window.TSHOPS=[];
+const PENC = '#2D5F8A', PENS = [];
+function PENCIL(g, r) { r = r || 13; const k = r / 13;
+  g.appendChild(el('circle', {r, fill: '#fff', stroke: PENC, 'stroke-width': 3 * Math.min(1, k + .2)}));
+  const p = el('g', {transform: `scale(${k}) rotate(45)`});
+  p.appendChild(el('rect', {x: -2.6, y: -9, width: 5.2, height: 12, fill: PENC}));
+  p.appendChild(el('rect', {x: -2.6, y: -11.5, width: 5.2, height: 2, fill: PENC, opacity: .55}));
+  p.appendChild(el('path', {d: 'M-2.6 3 L2.6 3 L0 8.5 Z', fill: PENC}));
+  g.appendChild(p); return g; }
+const PRX = /stationer|paper|washi|notebook|traveler's|letterpress/i;
+(function(){ const T = window.TSHOPS || [];
+  const E_ = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  T.forEach(q => { const g = el('g', {class: 'pt'});
+    const kn = q.kind === 'knife', pc = q.kind === 'pencil', C = pc ? PENC : kn ? '#5B4A6E' : '#2E6E62';
+    g.appendChild(el('circle', {r: 13, fill: '#fff', stroke: C, 'stroke-width': 3}));
+    if (pc) PENCIL(g);
+    else if (kn) { g.appendChild(el('path', {d: 'M-8 6 L5 -7 C7 -9 9 -8 8 -6 L-3 7 Z', fill: C}));
+      g.appendChild(el('path', {d: 'M-3 7 L-7 11', stroke: C, 'stroke-width': 3.2, 'stroke-linecap': 'round'})); }
+    else { g.appendChild(el('path', {d: 'M-4 -8 V8 M4 -8 V8', stroke: C, 'stroke-width': 2, 'stroke-linecap': 'round'}));
+      g.appendChild(el('path', {d: 'M-7 -5 H7 M-7 0 H7 M-7 5 H7', stroke: C, 'stroke-width': 1.6, 'stroke-linecap': 'round'})); }
+    g.dataset.x = q.x; g.dataset.y = q.y; gPins.appendChild(g); pins.push(g); if (pc) PENS.push(g);
+    const show = () => { cur = null; const gm = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q.n + ', ' + CFG.gq);
+      info.innerHTML = `<div class="tx"><p class="kk" style="color:${C}">${pc ? 'Stationery shop' : kn ? 'Knife shop' : 'Model railway shop'} · optional</p><p class="n nn">${E_(q.n)}</p><p class="ln">${E_(q.addr)} · ${E_(q.h)}</p>
+        <p class="ds">${E_(q.why)}</p><p class="ds"><b>${q.pl || 'Price'}:</b> ${E_(q.price)}</p><p class="ds"><b>Practical:</b> ${E_(q.prac)}</p>
+        <div class="lk"><a href="${gm}" target="_blank" rel="noopener">Google Maps</a>${EBTN(q.la, q.lo, q.n ? q.n + ", " + CFG.gq : "")}</div></div>`; };
+    g.addEventListener('mouseenter', () => { if (!locked) show(); });
+    g.addEventListener('click', e => { e.stopPropagation(); locked = false; show(); locked = true; }); });
+  // stationery places already on the map: picks become pencils (own chip), plan stops get a pencil
+  (typeof P !== 'undefined' ? P : []).forEach((p, i) => { if (!PRX.test(p.k || '')) return; const d = dots[i]; p.pen = 1;
+    if ((D.plan || []).some(q => Math.hypot(q.x - p.x, q.y - p.y) < 40)) return;   // same place as a plan stop: the stop carries the pencil
+    const g = PENCIL(el('g', {class: 'pt'})); g.dataset.x = p.x; g.dataset.y = p.y; gPins.appendChild(g); pins.push(g); PENS.push(g); g._p = p;
+    g.addEventListener('mouseenter', () => { if (!locked) showPlace(p, d); }); g.addEventListener('click', e => { e.stopPropagation(); locked = false; showPlace(p, d); locked = true; }); });
+  (D.plan || []).forEach(p => { if (!PRX.test(p.k || '')) return;
+    const g = [...gPins.children].find(x => +x.dataset.x === p.x && +x.dataset.y === p.y && x.querySelector('circle')); if (!g) return;
+    if (p.opt) { while (g.firstChild) g.firstChild.remove(); PENCIL(g); }
+    else { const b = el('g', {transform: 'translate(14,-14)'}); PENCIL(b, 9); g.appendChild(b); } });
+  let penOn = true;
+  if (PENS.length) { const R0 = refresh; refresh = function () { R0();
+      P.forEach((p, i) => { if (p.pen) dots[i].style.display = 'none'; });
+      PENS.forEach(g => { g.style.display = penOn && (!g._p || !day || st(g._p) !== false) ? '' : 'none'; });
+      const c = document.getElementById('cats'), b = document.createElement('span'); b.className = 'ch' + (penOn ? '' : ' off');
+      b.innerHTML = `<i style="background:#fff;border:2px solid ${PENC};box-sizing:border-box"></i>Stationery <b>${PENS.length}</b>`; b.onclick = () => { penOn = !penOn; refresh(); }; c.appendChild(b); };
+    refresh(); }
+  apply();
+})();
 </script><script>
 // on the PC page the wheel moves the page; Ctrl + wheel (and a trackpad pinch) still zooms
 (function(){ let acc = 0, t = null;
