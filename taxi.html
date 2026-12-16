@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Taxi card</title>
+<style>
+  :root { --ink:#1d1d1b; --muted:#6b6459; --line:#e4ddd2; --accent:#7A6248; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:#fff; color:var(--ink); font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif; }
+  .bar { display:flex; justify-content:space-between; align-items:center; padding:calc(env(safe-area-inset-top) + 10px) 16px 10px; border-bottom:1px solid var(--line); font-family:system-ui,sans-serif; }
+  .bar button, .bar select { font:inherit; font-size:16px; background:#f4f0ea; border:1px solid var(--line); border-radius:8px; padding:8px 12px; color:var(--ink); }
+  main { padding:22px 20px 40px; max-width:640px; margin:0 auto; }
+  .greet { font-size:22px; line-height:1.6; margin:0 0 18px; }
+  .lab { font-size:14px; color:var(--muted); margin:18px 0 4px; letter-spacing:.05em; }
+  .name { font-size:40px; font-weight:700; line-height:1.25; margin:0; }
+  .en { font-family:system-ui,sans-serif; font-size:16px; color:var(--muted); margin:4px 0 0; }
+  .addr { font-size:28px; line-height:1.45; margin:0; font-weight:600; }
+  .near { font-size:22px; line-height:1.5; margin:0; }
+  .tel { font-size:30px; font-weight:700; margin:0; }
+  .tel a { color:var(--ink); text-decoration:none; border-bottom:2px solid var(--accent); }
+  .hint { font-size:18px; line-height:1.5; margin:6px 0 0; color:var(--muted); }
+  .thanks { font-size:21px; margin:26px 0 0; }
+  hr { border:0; border-top:1px solid var(--line); margin:22px 0; }
+  .you { font-family:system-ui,sans-serif; font-size:15px; line-height:1.55; color:var(--muted); background:#f7f4ef; border-radius:10px; padding:12px 14px; margin-top:26px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button onclick="try { if (parent !== window && parent.TAXICLOSE) { parent.TAXICLOSE(); return; } } catch (e) {} if (history.length > 1) history.back(); else location.href='./index.html';">‹ Back</button>
+  <select id="pick" aria-label="Hotel"></select>
+</div>
+<main id="card"></main>
+<script>
+const H = {
+  tomos: { ja:'ホテル トモス 浅草', en:'Hotel Tomos Asakusa', zip:'〒111-0032', addr:'東京都台東区浅草7-2-4', near:'隅田公園のそばです。', tel:'03-4400-2222' },
+  uan:   { ja:'雨庵 金沢（ウアン カナザワ）', en:'UAN Kanazawa', zip:'〒920-0918', addr:'石川県金沢市尾山町6-30', near:'近江町市場・尾山神社の近くです。', tel:'076-260-0111' },
+  noku:  { ja:'ノク京都', en:'NOKU Kyoto', zip:'〒604-0861', addr:'京都府京都市中京区烏丸通丸太町下ル大倉町205-1', near:'烏丸丸太町の交差点の角、地下鉄丸太町駅4番出口のすぐ隣です。', tel:'075-211-0222' },
+  flag:  { ja:'ホテル ザ フラッグ 心斎橋', en:'Hotel The Flag Shinsaibashi', zip:'〒542-0083', addr:'大阪府大阪市中央区東心斎橋1-18-30', near:'地下鉄心斎橋駅から徒歩約3分です。', tel:'06-6121-8111' },
+  nikko: { ja:'ニッコースタイル名古屋', en:'Nikko Style Nagoya', zip:'〒450-0002', addr:'愛知県名古屋市中村区名駅5-20-13', near:'名古屋駅から徒歩約10分、地下鉄国際センター駅の近くです。', tel:'052-211-8050' },
+  mitsui:{ ja:'三井ガーデンホテル銀座築地', en:'Mitsui Garden Hotel Ginza Tsukiji', zip:'〒104-0045', addr:'東京都中央区築地4-7-1', near:'東銀座駅6番出口から徒歩約3分、築地本願寺の近くです。', tel:'03-5565-2731' }
+};
+const ORDER = ['tomos','uan','noku','flag','nikko','mitsui'];
+const sel = document.getElementById('pick');
+ORDER.forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = H[k].en; sel.appendChild(o); });
+function show(k) {
+  if (!H[k]) k = 'tomos';
+  const h = H[k]; sel.value = k;
+  document.getElementById('card').innerHTML = `
+    <p class="greet">恐れ入りますが、こちらのホテルまでお願いいたします。</p>
+    <p class="lab">ホテル名</p>
+    <p class="name">${h.ja}</p>
+    <p class="en">${h.en}</p>
+    <p class="lab">住所</p>
+    <p class="addr">${h.zip}<br>${h.addr}</p>
+    <p class="lab">目印</p>
+    <p class="near">${h.near}</p>
+    <p class="lab">電話番号</p>
+    <p class="tel"><a href="tel:${h.tel.replace(/-/g,'')}">${h.tel}</a></p>
+    <p class="hint">カーナビは電話番号で検索できます。<br>ご不明な点はホテルにお電話ください。</p>
+    <p class="thanks">どうぞよろしくお願いいたします。</p>
+    <div class="you">For you: show this screen to the driver. It says, politely, "Excuse me, please could you take us to this hotel", then gives the hotel's Japanese name, address, a landmark and its phone number. Most taxi sat-navs can find the hotel from the phone number.</div>`;
+  if (location.hash.slice(1) !== k) history.replaceState(null, '', '#' + k);
+}
+sel.onchange = () => show(sel.value);
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script>
+</body>
+</html>
